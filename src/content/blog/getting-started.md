@@ -4,80 +4,102 @@ description: A practical tour of the theme, from first install to your first pub
 pubDate: 2026-04-05
 ---
 
-Pixel Camp is a small Astro theme for a journal, a gallery and a portfolio. The home page is a Three.js campsite you can drag; the tent opens the journal, the easel opens the album, and the backpack lists projects. Everything else is static HTML.
+The tent opens a journal, the easel opens a gallery, and the backpack holds projects. You can change all three without editing any Three.js code.
 
-It builds to a folder of static files, so hosting is cheap and there is nothing to keep running. Two things are worth knowing up front: the 3D scene only lives on the home page, and the journal is ordinary Markdown.
+## Choose how to install
 
-This guide goes from a fresh checkout to a deployed site, and points out the handful of files you will actually edit.
+Use [Node.js 24](https://nodejs.org/) and [Bun](https://bun.sh/). Pick one of the two paths below. Both produce a static site.
 
-## What you need
+### Start from the template
 
-- Node.js, at a version supported by Astro 7.5 (Node.js 24 recommended).
-- Bun if you want the optional post script. The site also builds with npm.
-- No database, server or storage credentials.
-
-## Install
-
-From the template:
+Choose this if you want a working example or plan to change the scene. Accept the prompt to install dependencies.
 
 ```sh
-bun create astro@latest my-camp --template OWNER/astro-theme-pixel-camp
+bun create astro@latest my-camp --template ivanusong/astro-theme-pixel-camp
 cd my-camp
 bun run dev
 ```
 
-Replace `OWNER` with the account or organization that hosts the template. The npm equivalent is the same command with `npm create astro@latest my-camp -- --template OWNER/astro-theme-pixel-camp`.
+Open the address printed in the terminal. You get a copy of the source, including the example posts and album. Future changes to the upstream theme won’t overwrite your edits.
 
-If you already have the source, install and start from the repository root:
+### Install into an existing Astro site
+
+Choose this if you want to keep a small repository and upgrade the theme independently. Use Astro 7.5.1 or a later 7.x version.
 
 ```sh
-bun install
-bun run dev
+bun add github:ivanusong/astro-theme-pixel-camp#v1.0.0
 ```
 
-The dev server rebuilds as you save. It prints the local URL, usually `http://localhost:4321`. On the first run, accept the prompt to install dependencies if your package manager asks for it.
+Merge the following into `astro.config.mjs`, keeping your other settings. The integration registers the home page, the journal and album routes, and MDX. Resolve any overlapping routes under `src/pages/` and remove duplicate MDX registrations.
 
-## A quick tour
+```js
+import { defineConfig } from 'astro/config'
+import camp from 'astro-theme-pixel-camp'
 
-```
-src/
-  site.config.ts    site name, footer links and the six hotspots
-  content/blog/     journal entries
-  content/album/    artwork folders
-  i18n.js           interface strings
-  pages/            routes for the camp, journal and album
-  world/            the voxel scene
-  styles/           journal and album styles
-scripts/new.mjs     post generator
-astro.config.mjs    base path and integration
-integration.mjs     shared routes, fonts and MDX
+export default defineConfig({
+  integrations: [camp()],
+})
 ```
 
-The scene modules in `src/world/` are shared by the layouts. Keep them in place when editing the journal. `src/pages/index.astro` renders the camp, `src/pages/posts/[...id].astro` renders each entry, and the album has an index and a detail route. Styles are split the same way: `posts.css` handles the paper journal, `album.css` the gallery, and `focus.css` the focus rings.
+In `src/content.config.ts`, expose the theme’s blog collection. If you have other collections, merge them into the same export.
+
+```ts
+export { collections } from 'astro-theme-pixel-camp/content'
+```
+
+Add `"new": "pixel-camp-new"` to the `scripts` object in `package.json`. Create `src/site.config.ts` with the example below, then add your first post before starting the dev server. An empty blog may produce a collection warning.
+
+To upgrade later, change the GitHub tag in `package.json`, run `bun install` and `bun run build`, then commit the manifest and lockfile together.
 
 ## Make the camp yours
 
-Start with `src/site.config.ts`. It holds the site name, eyebrow, tagline, description, footer links and the six hotspot cards. Keep the hotspot keys — `campfire`, `tent`, `person`, `cases`, `easel`, `dog` — unchanged: the scene looks them up by id.
+In the template, edit `defaults` and `chinese` in `src/site.config.ts`. Keep the named `defaults` export. If you installed the dependency, your own `src/site.config.ts` needs only a default export. Here is a complete example for that setup.
 
-The `cases` array on the backpack hotspot takes three short fields — `title`, `meta` and `body` — and renders them as project cards. Replace the two samples, or remove the array and the card disappears.
+```ts
+import type { SiteOptions } from 'astro-theme-pixel-camp'
 
-Footer links are optional. Set `PUBLIC_REPO_URL` and `PUBLIC_X_URL` in your environment if you want them; the GitHub Pages workflow fills the repository URL automatically and reads `DEMO_X_URL` from the repository variables.
-
-English is the default. The language switch remembers each visitor's choice. Hotspot translations live in `src/site.config.ts` under `translations`, and interface labels live in `src/i18n.js`. Posts and artwork captions stay in the language you write them in; the switch does not translate content.
-
-### Colors and type
-
-The journal is styled by a small set of CSS variables at the top of `src/styles/posts.css`:
-
-```css
-.journal-stage {
-  --j-paper: #f3e9d4;
-  --j-ink: #322a1f;
-  --j-ember: #97431f;
-}
+export default {
+  name: 'Ridge Notes',
+  tagline: 'Sketches from the trail',
+  locale: 'en',
+  footer: { copyright: '© Ridge Notes', links: [] },
+  hotspots: {
+    person: {
+      title: 'About the artist',
+      body: ['I draw the places I visit.'],
+      links: [{ label: 'See my sketches', hotspot: 'easel' }],
+    },
+    cases: {
+      cases: [{
+        title: 'Trail map',
+        meta: 'Illustration',
+        body: 'A hand-drawn map of the ridge.',
+        href: 'https://example.com/map',
+      }],
+    },
+  },
+  translations: {
+    'zh-CN': {
+      hotspots: {
+        tent: { tip: '日志', title: '日志' },
+        cases: { tip: '项目', title: '项目' },
+        easel: { tip: '相册', title: '相册' },
+        person: { tip: '关于', title: '关于作者' },
+      },
+    },
+  },
+} satisfies SiteOptions
 ```
 
-Night mode overrides the same names under `body.is-night`, so a new palette only needs two blocks. The campsite HUD uses Barlow Condensed, bundled under the SIL Open Font License and configured in `integration.mjs`; the journal body uses the system sans stack, which keeps long posts fast and familiar.
+Keep the six keys `campfire`, `tent`, `person`, `cases`, `easel` and `dog`. The scene looks up each object by its key. Set `tip` for the hover hint and navigation text, `title` for the panel heading and `body` for the paragraphs. A link can point to another hotspot or use `href` for an external address.
+
+Objects inherit omitted fields. Arrays replace the entire list, so `cases: []` inside the backpack removes the sample cards. Check both languages for any sample text you want to replace.
+
+The `locale` field sets the interface language. Set `detectLanguage: true` to follow the browser on the first visit. The language switch remembers the visitor’s choice. Supply your own translated hotspot text under `translations`. Posts and captions stay in the language you write them in.
+
+### Clear the sample content
+
+If you used the template, replace the examples in `src/content/blog/` before clearing `src/content/album/`. The travel essay and Markdown guide both reference images in the album. Keep `src/content.config.ts` and the files under `src/pages/`.
 
 ## Write a post
 
@@ -103,7 +125,7 @@ The first sound was a paddle dipping into the water.
 
 ## Add artwork
 
-Create a folder under `src/content/album/` with a URL-friendly name and put WebP, PNG, JPEG or AVIF files inside. Images are ordered by natural filename order, and the first one becomes the cover. Multiple images form a series. The cover also decides the layout: a first image at least 1.5 times wider than it is tall gets the wide treatment in the album panel.
+Create a folder under `src/content/album/` with a URL-friendly name and put WebP, PNG, JPEG or AVIF files inside. Images are ordered by natural filename order, and the first one becomes the cover. Multiple images form a series. The cover also decides the layout: a first image at least 1.5 times as wide as it is tall gets the wide treatment in the album panel.
 
 Filenames become alt text, so use descriptive names rather than `img-0042`. An optional `index.md` supplies a title, ordering and caption:
 
@@ -131,18 +153,6 @@ bun run build
 bun run preview
 ```
 
-The build writes a static site to `dist/`. Deploy that folder to any host that serves directory indexes; no server runtime is required. Open `dist/index.html` through a local server rather than the file system, because the routes assume a server root. For a subdirectory deployment, set `SITE_BASE` to the mount path at build time. Set `ASSETS_BASE_URL` only when generated assets should come from a separate CDN; it changes where CSS, fonts and images are requested, not the routes.
+Open the preview URL and check the tent, an article and an album detail page. The preview uses the production build, so draft posts should be absent. Upload the contents of `dist/` to a static host with directory indexes enabled.
 
-The included GitHub Pages workflow reads the base path from Pages, so a fork works under a different repository name. Select **GitHub Actions** as the Pages source, then push to `main` or run the workflow manually.
-
-## Small habits
-
-- Keep `description` to one sentence. It appears under the title and in link previews.
-- Dates are formatted in UTC, so a post does not slip to the previous day in another time zone.
-- Use WebP or AVIF for artwork, and check the cover crop at both wide and narrow widths.
-- Test the layout at 320 pixels before adding another element to the scene.
-- Leave `draft: true` on anything unfinished; drafts never reach a production build.
-- Do not rename hotspot keys or remove one from the config. The scene will still render, but the matching object loses its card.
-- The language switch only knows English and Chinese. A third locale means extending `LOCALES` in `src/config.ts` and the translations in `src/site.config.ts`, not just adding a flag.
-
-When in doubt, change one file and run `bun run dev`. The site is small enough that the result is visible immediately, and that is the best way to learn what each part does.
+If you publish under a subdirectory, use the template’s `SITE_BASE` environment variable or set Astro’s `base` in your own project. See the [Astro deployment guides](https://docs.astro.build/en/guides/deploy/) for host-specific steps.

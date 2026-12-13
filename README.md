@@ -1,16 +1,16 @@
 # Pixel Camp
 
-English | [简体中文](README.zh-CN.md)
+[Live demo](https://ivanusong.github.io/astro-theme-pixel-camp/) · [Setup guide](https://ivanusong.github.io/astro-theme-pixel-camp/posts/getting-started/) · [简体中文](README.zh-CN.md)
 
-An interactive Three.js campsite for your Astro journal, gallery and portfolio.
+A Three.js campsite for your Astro blog and portfolio. Open the tent to read, the easel to browse artwork, or the backpack to explore projects.
 
 | Day | Night |
 | :-: | :-: |
-| ![Day](docs/day.webp) | ![Night](docs/night.webp) |
+| ![Camp by daylight](docs/day.webp) | ![Camp by firelight](docs/night.webp) |
 
-## Install
+## Quick start
 
-Use Node.js 24.
+Use [Node.js 24](https://nodejs.org/) and [Bun](https://bun.sh/). **Start from the template** to get the scene source and sample content. Accept the prompt to install dependencies.
 
 ```sh
 bun create astro@latest my-camp --template ivanusong/astro-theme-pixel-camp
@@ -19,9 +19,15 @@ bun run dev
 ```
 
 <details>
-<summary>Already using Astro 7.5.1 or later in the 7.x series?</summary>
+<summary>Already have an Astro 7 site? Install the theme as a dependency.</summary>
 
-Run `bun add github:ivanusong/astro-theme-pixel-camp#v1.0.0` instead. The theme provides the home, journal and album routes and MDX. Remove conflicting routes and duplicate MDX integrations.
+Use Astro 7.5.1 or later in the 7.x series. This keeps your content in your repo and lets you upgrade the theme by changing the tag.
+
+```sh
+bun add github:ivanusong/astro-theme-pixel-camp#v1.0.0
+```
+
+Merge these settings into your project. The theme provides `/`, `/posts/`, `/album/`, their detail routes and MDX. Remove conflicting pages and duplicate MDX registrations.
 
 | File | Minimal setup |
 | --- | --- |
@@ -32,24 +38,33 @@ Run `bun add github:ivanusong/astro-theme-pixel-camp#v1.0.0` instead. The theme 
 
 </details>
 
-## Configure
+## Make it yours
 
-Edit [src/site.config.ts](src/site.config.ts). Keep the hotspot keys unchanged. Use `tip` for the hover hint and navigation label, and `title` for the panel heading.
+Open [src/site.config.ts](src/site.config.ts). In the template, edit `defaults` and the `chinese` translation. With the dependency, export only your overrides. Arrays replace the entire list.
 
-| Area | Setting | What to change |
-| --- | --- | --- |
-| Site | `name`, `eyebrow`, `tagline`, `description` | Name, text above and below it, page description |
-| Campfire | `hotspots.campfire` | Welcome paragraphs in `body` and shortcuts in `links` |
-| Journal | `hotspots.tent` | Journal labels |
-| About | `hotspots.person` | Bio in `body` and contact links in `links` |
-| Projects | `hotspots.cases.cases` | Cards with `title`, `meta`, `body` and optional `href` |
-| Album | `hotspots.easel` | Gallery labels |
-| Dog | `hotspots.dog` | Hidden message in `body` |
-| Footer | `footer.copyright`, `footer.links` | Copyright and links with `label` and `href` |
-| Language | `locale`, `translations` | Default to `en` or `zh-CN` and override translated fields |
+| Change | Field |
+| --- | --- |
+| Site name, text above and below it, page description | `name`, `eyebrow`, `tagline`, `description` |
+| Campfire welcome and shortcuts | `hotspots.campfire.body` and `links` |
+| Tent and easel | `hotspots.tent` and `hotspots.easel` |
+| About and contact links | `hotspots.person.body` and `links` |
+| Backpack projects | `hotspots.cases.cases` — each card takes `title`, `meta`, `body` and optional `href` |
+| Dog’s hidden message | `hotspots.dog.body` |
+| Copyright and links | `footer.copyright` and `footer.links` |
+| Interface language and translated copy | `locale` (`en` or `zh-CN`) and `translations` |
 
-## Use
+Keep the hotspot keys. Change `tip` for navigation and hover text, `title` for panel headings. In dependency mode, set translated hotspot text under `translations` as shown in the [setup guide](https://ivanusong.github.io/astro-theme-pixel-camp/posts/getting-started/#make-the-camp-yours). Posts and captions stay in their original language.
 
-- **Write** Markdown or MDX in [src/content/blog/](src/content/blog/). Run `bun run new "First post" first-post` for a draft. Add `--bundle` to keep images beside `index.md`. Fill in the description and remove `draft: true` to publish.
-- **Add artwork** in [src/content/album/](src/content/album/). Use one folder per work. The first image by filename is the cover. Add more for a series and an optional `index.md` for the title and caption.
-- **Build** with `bun run build`, preview with `bun run preview`, then publish `dist/`.
+## Write, add artwork and publish
+
+```sh
+bun run new "First post" first-post
+```
+
+1. **Write** in [src/content/blog/](src/content/blog/). Add `--bundle` to the command for a folder with `index.md` and local images. Fill in the description and remove `draft: true` to publish.
+2. **Add artwork** in [src/content/album/](src/content/album/). Each folder is one work. The first image in filename order is the cover. Add more for a series and an optional `index.md` for the title and caption.
+3. **Preview** with `bun run build && bun run preview`. Deploy `dist/` to a static host.
+
+Some sample posts use album images. Replace those posts before removing the sample artwork.
+
+[MIT](LICENSE) · [Barlow Condensed license](src/assets/fonts/OFL.txt)
