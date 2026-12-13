@@ -183,23 +183,24 @@ const navigation = [
           >{site.footer.icp.text}</a>
         </>
       )}
-      {footerLinks.length > 0 && (
-        <nav class="footer-links" {...i18nAttrs({ label: 'footer.links' })}>
-          {footerLinks.map(({ label, href, icon }) => (
-            <a class="footer-link" href={href} target={/^https?:/i.test(href) ? '_blank' : undefined} rel="noreferrer noopener">
-              {icon && (
-                <svg class="footer-link-icon" viewBox="0 0 12 12" aria-hidden="true" shape-rendering="crispEdges">
-                  <path fill="currentColor" fill-rule="evenodd" d={footerIcons[icon]} />
-                </svg>
-              )}
-              <span class="footer-link-label">{label}</span>
-            </a>
-          ))}
-        </nav>
-      )}
       <span class="footer-sep" aria-hidden="true">·</span>
       <span class="footer-fps" id="fps-counter" {...i18nAttrs({ label: 'footer.fps' })}>-- FPS</span>
     </footer>
+
+    {footerLinks.length > 0 && (
+      <nav class="footer-links" {...i18nAttrs({ label: 'footer.links' })}>
+        {footerLinks.map(({ label, href, icon }) => (
+          <a class="footer-link" href={href} target={/^https?:/i.test(href) ? '_blank' : undefined} rel="noreferrer noopener">
+            {icon && (
+              <svg class="footer-link-icon" viewBox="0 0 12 12" aria-hidden="true" shape-rendering="crispEdges">
+                <path fill="currentColor" fill-rule="evenodd" d={footerIcons[icon]} />
+              </svg>
+            )}
+            <span class="footer-link-label">{label}</span>
+          </a>
+        ))}
+      </nav>
+    )}
 
     <div class="tooltip" id="tooltip" role="tooltip" aria-hidden="true">
       <span class="tooltip-label"></span>
@@ -261,7 +262,8 @@ const navigation = [
       <style is:inline>
         .scene-loader,
         .top-actions,
-        .footer-meta {
+        .footer-meta,
+        .footer-links {
           display: none;
         }
       </style>

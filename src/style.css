@@ -555,15 +555,16 @@ body.is-night .theme-icon {
 }
 
 /* ------------------------------ 页脚 ------------------------------ */
-.footer-meta {
-  left: max(24px, env(safe-area-inset-left));
-  white-space: nowrap;
+.footer-meta,
+.footer-links {
   position: fixed;
   z-index: 15;
+  left: max(24px, env(safe-area-inset-left));
   bottom: max(18px, env(safe-area-inset-bottom));
   display: flex;
   align-items: center;
   gap: 8px;
+  white-space: nowrap;
   font-size: 9.5px;
   letter-spacing: 0.14em;
   color: rgba(255, 250, 240, 0.78);
@@ -571,10 +572,8 @@ body.is-night .theme-icon {
 }
 
 .footer-links {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-left: 4px;
+  bottom: calc(max(18px, env(safe-area-inset-bottom)) + 22px);
+  gap: 14px;
 }
 
 .footer-sep {
@@ -608,7 +607,8 @@ body.is-night .footer-link-icon {
   filter: drop-shadow(1px 1px 0 rgba(8, 6, 14, 0.5));
 }
 
-body.is-night .footer-meta {
+body.is-night .footer-meta,
+body.is-night .footer-links {
   color: rgba(247, 232, 210, 0.56);
   text-shadow: 1px 1px 0 rgba(8, 6, 14, 0.5);
 }
@@ -1130,6 +1130,7 @@ body.is-night .footer-meta {
     font-size: 9px;
   }
 
+  .footer-links,
   .footer-meta {
     display: none;
   }
