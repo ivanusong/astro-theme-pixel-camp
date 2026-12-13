@@ -38,6 +38,7 @@ The optional post creation script below requires Bun. You can also write posts d
 ## Make the camp yours
 
 - Edit `src/site.config.ts` for the site name, description, footer links and the six interactive objects. Keep the hotspot keys unchanged so they still match the scene.
+- Set `PUBLIC_REPO_URL` and `PUBLIC_X_URL` for optional footer links. Pages uses the current repository and the optional GitHub Actions variable `DEMO_X_URL`.
 - English is the default. The language switch remembers each visitor’s choice. Edit Chinese hotspot translations in `src/content.js` and interface labels in `src/i18n.js`. Posts and artwork captions stay in the language you write them in.
 - Replace the sample entries in `src/content/blog/` and `src/content/album/`.
 
@@ -89,3 +90,5 @@ Barlow Condensed is bundled under the [SIL Open Font License](src/assets/fonts/O
 ## GitHub Pages
 
 In **Settings → Pages**, select **GitHub Actions** as the source. Run **Deploy demo to GitHub Pages** manually or push to `main`. The workflow reads the base path from Pages, so forks can use a different repository name. For other subdirectory deployments, set `SITE_BASE` to the mount path when building.
+
+The Astro mark is from the [official Astro brand assets](https://astro.build/press/).

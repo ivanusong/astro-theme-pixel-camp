@@ -1,4 +1,5 @@
 ---
+import AstroIcon from '../assets/astro.svg';
 import { home } from '../lib/base.js';
 import { formatLogDate, getPosts } from '../lib/posts';
 import { Font } from 'astro:assets';
@@ -166,7 +167,7 @@ const navigation = [
     </footer>
 
     <nav class="footer-links" {...i18nAttrs({ label: 'footer.links' })}>
-      {site.footer.links.map(({ label, href, icon }) => href ? (
+      {site.footer.links.filter(link => link.href).map(({ label, href, icon }) => (
         <a class="footer-link" href={href} target={/^https?:/i.test(href) ? '_blank' : undefined} rel="noreferrer noopener">
           {icon === 'github' && (
             <svg class="footer-link-icon" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true" shape-rendering="crispEdges">
@@ -178,10 +179,9 @@ const navigation = [
               <path fill="currentColor" d="M1 1h2v1H1zm9 0h1v1h-1zM2 2h2v1H2zm7 0h1v1H9zM3 3h2v1H3zm5 0h1v1H8zM4 4h2v1H4zm3 0h1v1H7zM5 5h2v2H5zM4 7h1v1H4zm2 0h2v1H6zM3 8h1v1H3zm4 0h2v1H7zM2 9h1v1H2zm6 0h2v1H8zM1 10h1v1H1zm8 0h2v1H9z" />
             </svg>
           )}
+          {icon === 'astro' && <AstroIcon class="footer-link-icon astro-icon" aria-hidden="true" />}
           <span class="footer-link-label">{label}</span>
         </a>
-      ) : (
-        <span class="footer-link is-placeholder">{label}</span>
       ))}
     </nav>
 

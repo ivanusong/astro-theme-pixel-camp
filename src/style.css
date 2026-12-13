@@ -609,6 +609,10 @@ body.is-night .theme-icon {
   filter: drop-shadow(1px 1px 0 rgba(12, 22, 42, 0.45));
 }
 
+.footer-link-icon.astro-icon {
+  height: 14px;
+}
+
 body.is-night .footer-link-icon {
   filter: drop-shadow(1px 1px 0 rgba(8, 6, 14, 0.5));
 }

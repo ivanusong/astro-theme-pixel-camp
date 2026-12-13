@@ -17,7 +17,7 @@ const zh = {
   cases: {
     label: '背包', tip: '项目', title: '背包里的小作品', body: ['旅途中的几次尝试。'],
     cases: [
-      { title: '天空习作', meta: '像素画', body: '用几种颜色画下两幅风景。' },
+      { title: '天空习作', meta: '像素画', body: '用几种颜色画下沿途的风景。' },
       { title: '林间日志', meta: '随笔', body: '树下过夜的几则短记。' },
     ],
   },

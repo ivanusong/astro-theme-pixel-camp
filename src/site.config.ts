@@ -3,7 +3,7 @@ export type SiteLinkKey = 'album' | 'blog';
 
 export type HotspotId = 'campfire' | 'tent' | 'person' | 'cases' | 'easel' | 'dog';
 
-export type FooterIcon = 'github' | 'x';
+export type FooterIcon = 'github' | 'x' | 'astro';
 
 export interface HotspotLink {
   label: string;
@@ -48,7 +48,11 @@ export const site: SiteConfig = {
   description: 'Explore a tiny woodland campsite, read the journal and browse the sketchbook.',
   footer: {
     copyright: '© Pixel Camp',
-    links: [{ label: 'Astro', href: 'https://github.com/withastro/astro', icon: 'github' }],
+    links: [
+      { label: 'GitHub', href: import.meta.env.PUBLIC_REPO_URL, icon: 'github' },
+      { label: 'X', href: import.meta.env.PUBLIC_X_URL, icon: 'x' },
+      { label: 'Astro', href: 'https://astro.build/', icon: 'astro' },
+    ],
   },
   links: { blog: `${home}#tent`, album: `${home}#easel` },
   // Keep these keys in sync with the interactive objects in the scene.
@@ -60,7 +64,7 @@ export const site: SiteConfig = {
     },
     tent: { label: 'Tent', tip: 'Journal', kicker: 'JOURNAL', title: 'Journal' },
     person: {
-      label: 'Camper', tip: 'About', kicker: 'ABOUT', title: 'The camp keeper',
+      label: 'Camper', tip: 'About', kicker: 'ABOUT', title: 'About',
       body: ['I collect the colors of the trail. The tent holds my notes, and the easel holds the views I wanted to keep.'],
       links: [{ label: 'Browse the album', hotspot: 'easel' }],
     },
@@ -68,7 +72,7 @@ export const site: SiteConfig = {
       label: 'Backpack', tip: 'Projects', kicker: 'PROJECTS', title: 'From the backpack',
       body: ['A few experiments from the trail.'],
       cases: [
-        { title: 'Sky studies', meta: 'Pixel art', body: 'A pair of landscapes drawn with a handful of colors.' },
+        { title: 'Sky studies', meta: 'Pixel art', body: 'Landscapes drawn with a handful of colors.' },
         { title: 'Field journal', meta: 'Writing', body: 'Short notes from a night under the trees.' },
       ],
     },

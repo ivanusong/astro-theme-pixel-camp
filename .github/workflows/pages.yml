@@ -32,6 +32,8 @@ jobs:
       - run: bun run build
         env:
           SITE_BASE: ${{ steps.pages.outputs.base_path }}
+          PUBLIC_REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+          PUBLIC_X_URL: ${{ vars.DEMO_X_URL }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
