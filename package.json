@@ -1,0 +1,17 @@
+{
+  "name": "astro-theme-pixel-camp",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "scripts": {
+    "new": "bun scripts/new.mjs",
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "5",
+    "astro": "6",
+    "three": "^0.181.0"
+  }
+}

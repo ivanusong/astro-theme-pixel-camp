@@ -1,0 +1,47 @@
+---
+import BackIcon from '../components/BackIcon.astro';
+import CampLayout from './CampLayout.astro';
+import { site } from '../content.js';
+import { i18nAttrs } from '../i18n.js';
+import '../styles/posts.css';
+
+interface Props {
+  title: string | Record<string, string>;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+---
+<CampLayout {title} {description}>
+  <main class="journal-stage" tabindex="0">
+    <article class="journal post-paper" id="journal-page" aria-labelledby="journal-title">
+      <a
+        class="journal-back"
+        href={site.links.blog}
+        data-journal-back
+        data-journal-turn="prev"
+        {...i18nAttrs({ label: 'journal.backList', title: 'journal.backList' })}
+      >
+        <BackIcon kind="arrow" />
+      </a>
+      <slot />
+    </article>
+  </main>
+</CampLayout>
+
+<script>
+  // 从纸面拖选到留白时，浏览器也可能把 click 派发给外层容器。
+  let pressedOutside = false;
+  function isMargin(target: EventTarget | null) {
+    return target instanceof Element && target.matches('html, body, .journal-stage');
+  }
+
+  document.addEventListener('pointerdown', (event) => {
+    pressedOutside = isMargin(event.target);
+  });
+  document.addEventListener('click', (event) => {
+    if (pressedOutside && isMargin(event.target) && !event.defaultPrevented) {
+      document.querySelector<HTMLAnchorElement>('[data-journal-back]')?.click();
+    }
+  });
+</script>

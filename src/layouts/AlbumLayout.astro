@@ -1,0 +1,22 @@
+---
+/**
+ * 相册详情：营地场景保留在背后，这层只负责加载画廊样式和浏览脚本。
+ * 作品的排版在 src/pages/album/[slug].astro，交互在 src/album-gallery.js。
+ */
+import CampLayout from './CampLayout.astro';
+import '../styles/album.css';
+
+interface Props {
+  title: string | Record<string, string>;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+---
+<CampLayout {title} {description}>
+  <slot />
+</CampLayout>
+
+<script>
+  import '../album-gallery.js';
+</script>

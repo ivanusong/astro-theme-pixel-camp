@@ -1,0 +1,20 @@
+---
+import { Image } from 'astro:assets';
+import type { AlbumImage as AlbumImageData } from '../lib/album';
+
+interface Props {
+  image: AlbumImageData;
+  sizes: string;
+  /** 首屏大图传 true，其余保持懒加载。 */
+  priority?: boolean;
+}
+
+const { image, sizes, priority = false } = Astro.props;
+---
+<Image
+  src={image.src}
+  alt={image.alt}
+  widths={image.widths}
+  {sizes}
+  {priority}
+/>

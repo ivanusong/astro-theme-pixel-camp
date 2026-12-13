@@ -1,0 +1,70 @@
+---
+import { Image } from 'astro:assets';
+import { render, type CollectionEntry } from 'astro:content';
+import PostLayout from '../../layouts/PostLayout.astro';
+import T from '../../components/T.astro';
+import { site } from '../../content.js';
+import { i18nAttrs } from '../../i18n.js';
+import { formatLogDate, getPosts } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post, index) => ({
+    params: { id: post.id },
+    // older 是“上一篇”，newer 是“下一篇”；两端各缺一个。
+    props: { post, older: posts[index + 1] ?? null, newer: posts[index - 1] ?? null },
+  }));
+}
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+  older: CollectionEntry<'blog'> | null;
+  newer: CollectionEntry<'blog'> | null;
+}
+
+const { post, older, newer } = Astro.props;
+const { title, description, pubDate: date, heroImage } = post.data;
+const { Content } = await render(post);
+---
+<PostLayout title={`${title} · ${site.name}`} description={description}>
+  <header class="journal-head">
+    <p class="journal-kicker">
+      <time datetime={date.toISOString()}>{formatLogDate(date)}</time>
+    </p>
+    <h1 id="journal-title">{title}</h1>
+    <p class="journal-lede">{description}</p>
+  </header>
+
+  <div class="prose">
+    {heroImage && <Image src={heroImage} alt="" />}
+    <Content />
+  </div>
+
+  <nav class="journal-turns" {...i18nAttrs({ label: 'post.adjacent' })}>
+    {older && (
+      <a
+        class="turn-link turn-prev"
+        href={`/posts/${older.id}/`}
+        rel="prev"
+        data-journal-turn="prev"
+      >
+        <small><span aria-hidden="true">←</span><span><T k="post.prev" vars={{ date: formatLogDate(older.data.pubDate) }} /></span></small>
+        <span class="turn-title">{older.data.title}</span>
+      </a>
+    )}
+    {newer && (
+      <a
+        class="turn-link turn-next"
+        href={`/posts/${newer.id}/`}
+        rel="next"
+        data-journal-turn="next"
+      >
+        <small><span><T k="post.next" vars={{ date: formatLogDate(newer.data.pubDate) }} /></span><span aria-hidden="true">→</span></small>
+        <span class="turn-title">{newer.data.title}</span>
+      </a>
+    )}
+    <a class="turn-index" href={site.links.blog} data-journal-turn="prev">
+      <T k="journal.backIndex" />
+    </a>
+  </nav>
+</PostLayout>

@@ -1,0 +1,299 @@
+---
+import { formatLogDate, getPosts } from '../lib/posts';
+import { Font } from 'astro:assets';
+import { ClientRouter } from 'astro:transitions';
+import { getSite, site } from '../content.js';
+import AlbumImage from '../components/AlbumImage.astro';
+import { getAlbum } from '../lib/album';
+import T from '../components/T.astro';
+import { DEFAULT_LOCALE, LOCALES, LOCALE_STORAGE_KEY, i18nAttrs } from '../i18n.js';
+import '../style.css';
+import '../styles/focus.css';
+interface Props {
+  /** 各语言标题不同时传对象，如 { 'zh-CN': '日志', en: 'Journal' }。 */
+  title?: string | Record<string, string>;
+  description?: string;
+}
+const { title: rawTitle = site.name, description = site.description } = Astro.props;
+const titles = Object.fromEntries(LOCALES.map((locale) => [
+  locale,
+  typeof rawTitle === 'string' ? rawTitle : rawTitle[locale] ?? rawTitle[DEFAULT_LOCALE],
+]));
+const title = titles[DEFAULT_LOCALE];
+const titleAttrs = Object.fromEntries(LOCALES.map((locale) => [`data-title-${locale.toLowerCase()}`, titles[locale]]));
+/** 同一处文案在各语言站点文案里的取值，交给 <T text> 渲染。 */
+const pick = (read) => Object.fromEntries(LOCALES.map((locale) => [locale, read(getSite(locale))]));
+const posts = await getPosts();
+const album = getAlbum();
+const reading = Astro.slots.has('default');
+const pathname = Astro.url.pathname;
+const onJournal = pathname.startsWith('/posts/');
+const onAlbum = pathname.startsWith('/album/');
+const navigation = [
+  { k: 'nav.home', href: '/', current: !reading ? 'page' : undefined,
+    icon: 'M5 1h2v2h2v2h2v2H1V5h2V3h2zM2 8h3v3H2zm5 0h3v3H7z' },
+  { k: 'nav.journal', href: site.links.blog, hotspot: 'tent', current: onJournal ? 'location' : undefined,
+    icon: 'M2 1h8v10H2zM4 3v1h4V3zm0 2v1h4V5zm0 2v1h3V7z' },
+  { text: pick((s) => s.hotspots.cases.tip), href: '/#cases', hotspot: 'cases',
+    icon: 'M4 1h4v2H7V2H5v1H4zM1 4h10v3H1zm0 4h4v1h2V8h4v3H1z' },
+  { k: 'nav.album', href: site.links.album, hotspot: 'easel', current: onAlbum ? 'location' : undefined,
+    icon: 'M1 2h10v9H1zM2 3v5h1V7h1V6h1v1h1v1h1V6h1V5h1v1h1V3z' },
+  { text: pick((s) => s.hotspots.person.title), href: '/#person', hotspot: 'person',
+    icon: 'M4 1h4v1h1v4H3V2h1zM3 7h6v1h1v3H2V8h1z' },
+];
+---
+<!doctype html>
+<html lang={DEFAULT_LOCALE} transition:animate="none" {...titleAttrs}>
+  <head>
+    <meta charset="utf-8" />
+    <script is:inline define:vars={{ storageKey: LOCALE_STORAGE_KEY, locales: LOCALES }}>
+      let saved = null;
+      try { saved = localStorage.getItem(storageKey); } catch {}
+      document.documentElement.lang = locales.includes(saved)
+        ? saved
+        : locales[0];
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a1124" />
+    <meta
+      name="description"
+      content={description}
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'><rect width='16' height='16' fill='%2317233f'/><rect x='2' y='13' width='12' height='1' fill='%237d5838'/><rect x='7' y='6' width='2' height='1' fill='%23d8b184'/><rect x='6' y='7' width='4' height='1' fill='%23d8b184'/><rect x='5' y='8' width='6' height='1' fill='%23d8b184'/><rect x='4' y='9' width='8' height='4' fill='%23d8b184'/><rect x='7' y='10' width='2' height='3' fill='%234a352b'/><rect x='12' y='10' width='1' height='3' fill='%23ff8a3d'/><rect x='11' y='9' width='1' height='1' fill='%23ffc24a'/><rect x='13' y='12' width='1' height='1' fill='%23ff5a12'/></svg>"
+    />
+    <title>{title}</title>
+    <Font cssVariable="--font-barlow-condensed" preload />
+    <ClientRouter fallback="swap" />
+  </head>
+  <body class:list={['is-night', { reading, gallery: onAlbum, 'reading-journal': onJournal }]}>
+    <div transition:persist="camp">
+    <div id="app"></div>
+
+    <div class="scene-loader" id="scene-loader" role="status" aria-live="polite">
+      <div class="scene-loader-card">
+        <div class="scene-loader-head">
+          <svg class="scene-loader-icon" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" shape-rendering="crispEdges">
+            <rect x="5" y="1" width="2" height="2" fill="#ffc24a" />
+            <rect x="4" y="3" width="4" height="3" fill="#ff8a3d" />
+            <rect x="3" y="5" width="6" height="3" fill="#ff5a12" />
+            <rect x="5" y="5" width="2" height="2" fill="#fff0b8" />
+            <rect x="2" y="8" width="8" height="2" fill="#8b5a36" />
+            <rect x="1" y="10" width="10" height="1" fill="#5e3c24" />
+          </svg>
+          <span class="scene-loader-label" data-i18n-text="loader.loading"><T k="loader.loading" /></span>
+          <span class="scene-loader-percent">0%</span>
+        </div>
+        <div
+          class="scene-loader-bar"
+          role="progressbar"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+          {...i18nAttrs({ label: 'loader.aria' })}
+        >
+          <div class="scene-loader-fill"></div>
+        </div>
+        <button class="action-button scene-loader-retry" type="button" hidden>
+          <T k="loader.retry" />
+        </button>
+      </div>
+    </div>
+
+    <header class="hud">
+      <a class="hud-link" href="/" {...i18nAttrs({ label: 'journal.backHome' })}>
+        <p class="eyebrow">{site.eyebrow}</p>
+        <h1>{site.name}</h1>
+        <p class="meta">{site.tagline}</p>
+      </a>
+    </header>
+
+    <div class="top-actions" id="top-actions">
+      <button
+        class="action-button actions-trigger"
+        id="actions-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="top-actions-menu"
+        {...i18nAttrs({ label: 'actions.menu', title: 'actions.menu' })}
+      >
+        <svg class="actions-gear" viewBox="0 0 12 12" width="14" height="14" aria-hidden="true" shape-rendering="crispEdges">
+          <path fill="currentColor" d="M5 0h2v2H5zM5 10h2v2H5zM1 1h2v1H1zM9 1h2v1H9zM1 2h10v1H1zM2 3h3v1H2zM7 3h3v1H7zM2 4h2v1H2zM8 4h2v1H8zM0 5h4v2H0zM8 5h4v2H8zM2 7h2v1H2zM8 7h2v1H8zM2 8h3v1H2zM7 8h3v1H7zM1 9h10v1H1zM1 10h2v1H1zM9 10h2v1H9z" />
+        </svg>
+      </button>
+
+      <div class="top-actions-menu" id="top-actions-menu">
+        <button
+          class="action-button lang-toggle"
+          id="lang-toggle"
+          type="button"
+          {...i18nAttrs({ label: 'lang.switch', title: 'lang.switch' })}
+        >
+          <span class="lang-icon" aria-hidden="true"></span>
+          <span aria-hidden="true"><T text={{ 'zh-CN': '中文', en: 'English' }} /></span>
+        </button>
+
+        <button
+          class="action-button audio-toggle"
+          id="audio-toggle"
+          type="button"
+          aria-pressed="false"
+          {...i18nAttrs({ label: 'audio.aria', title: 'audio.turnOn' })}
+        >
+          <span class="audio-icon" aria-hidden="true"></span>
+          <span><T k="audio.label" /></span>
+        </button>
+
+        <button
+          class="action-button theme-toggle"
+          id="theme-toggle"
+          type="button"
+          aria-pressed="true"
+          {...i18nAttrs({ label: 'theme.aria', title: 'theme.toDay' })}
+        >
+          <span class="theme-icon" aria-hidden="true"></span>
+          <span class="theme-label" data-i18n-text="theme.night"><T k="theme.night" /></span>
+        </button>
+      </div>
+    </div>
+
+    <footer class="footer-meta" {...i18nAttrs({ label: 'footer.label' })}>
+      <span class="footer-copy">{site.footer.copyright}</span>
+      <span class="footer-sep" aria-hidden="true">·</span>
+      <span class="footer-fps" id="fps-counter" {...i18nAttrs({ label: 'footer.fps' })}>-- FPS</span>
+    </footer>
+
+    <nav class="footer-links" {...i18nAttrs({ label: 'footer.links' })}>
+      {site.footer.links.map(({ label, href, icon }) => href ? (
+        <a class="footer-link" href={href} target={/^https?:/i.test(href) ? '_blank' : undefined} rel="noreferrer noopener">
+          {icon === 'github' && (
+            <svg class="footer-link-icon" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true" shape-rendering="crispEdges">
+              <path fill="currentColor" d="M2 1h2v1H2zm6 0h2v1H8zM2 2h8v1H2zM1 3h10v3H1zM2 6h8v1H2zM3 7h6v1H3zM1 8h1v1H1zm3 0h4v3H4zM2 9h2v1H2z" />
+            </svg>
+          )}
+          {icon === 'x' && (
+            <svg class="footer-link-icon" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true" shape-rendering="crispEdges">
+              <path fill="currentColor" d="M1 1h2v1H1zm9 0h1v1h-1zM2 2h2v1H2zm7 0h1v1H9zM3 3h2v1H3zm5 0h1v1H8zM4 4h2v1H4zm3 0h1v1H7zM5 5h2v2H5zM4 7h1v1H4zm2 0h2v1H6zM3 8h1v1H3zm4 0h2v1H7zM2 9h1v1H2zm6 0h2v1H8zM1 10h1v1H1zm8 0h2v1H9z" />
+            </svg>
+          )}
+          <span class="footer-link-label">{label}</span>
+        </a>
+      ) : (
+        <span class="footer-link is-placeholder">{label}</span>
+      ))}
+    </nav>
+
+    <div class="tooltip" id="tooltip" role="tooltip" aria-hidden="true">
+      <span class="tooltip-label"></span>
+      <span class="tooltip-tip"></span>
+    </div>
+
+    <div class="panel-scrim" id="panel-scrim" aria-hidden="true"></div>
+
+    <aside
+      class="panel"
+      id="panel"
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby="panel-title"
+      aria-hidden="true"
+      inert
+    >
+      <button class="panel-close" type="button" {...i18nAttrs({ label: 'panel.close' })}>×</button>
+      <p class="panel-kicker"></p>
+      <h2 class="panel-title" id="panel-title" tabindex="-1"></h2>
+      <div class="panel-content">
+        <div class="panel-body"></div>
+        <div id="easel-previews" hidden>
+          {album.map((work) => (
+            <a class:list={['easel-preview', { 'is-wide': work.wide }]} href={`/album/${work.slug}/`}>
+              <AlbumImage image={work.images[0]} sizes={work.wide ? '(max-width: 600px) 90vw, 490px' : '(max-width: 600px) 43vw, 240px'} />
+              <span>{work.title}</span>
+            </a>
+          ))}
+        </div>
+        <div id="tent-posts" hidden>
+          {posts.length === 0 && <p><T k="tent.empty" /></p>}
+          {posts.map(({ id, data }) => (
+            <a class="recent-post" href={`/posts/${id}/`}>
+              <span title={data.title}>{data.title}</span>
+              <time datetime={data.pubDate.toISOString()}>{formatLogDate(data.pubDate)}</time>
+            </a>
+          ))}
+        </div>
+        <div class="panel-cases"></div>
+        <div class="panel-links"></div>
+      </div>
+      <p class="panel-foot" data-i18n-text="panel.foot"><T k="panel.foot" /></p>
+    </aside>
+
+    </div>
+    <nav class="site-nav" {...i18nAttrs({ label: 'nav.label' })}>
+      {navigation.map(({ k, text, href, hotspot, current, icon }) => (
+        <a href={href} data-hotspot={hotspot} aria-current={current}>
+          <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" shape-rendering="crispEdges">
+            <path fill="currentColor" fill-rule="evenodd" d={icon} />
+          </svg>
+          <span><T k={k} text={text} /></span>
+        </a>
+      ))}
+    </nav>
+    <slot />
+    {!reading && <noscript>
+      <style is:inline>
+        .scene-loader,
+        .top-actions,
+        .footer-meta,
+        .footer-links {
+          display: none;
+        }
+      </style>
+      <div class="nojs">
+        <p class="eyebrow">{site.eyebrow}</p>
+        <h1>{site.name}</h1>
+        <p>{site.description}</p>
+        <p>
+          {posts.map(({ id, data }) => <a class="recent-post" href={`/posts/${id}/`}>{data.title}</a>)}
+        </p>
+      </div>
+    </noscript>}
+
+    <script>
+      import '../i18n-client.js';
+      import '../journal-navigation.js';
+      import { bootCampScene } from '../scene-loader.js';
+
+      // 移动端右上角齿轮菜单：展开时置于最高层，点外部 / 按 Esc / 切页时收起。
+      const actions = document.getElementById('top-actions');
+      const actionsToggle = document.getElementById('actions-toggle');
+      const setActionsOpen = (open) => {
+        if (!actions || !actionsToggle) return;
+        actions.classList.toggle('is-open', open);
+        actionsToggle.setAttribute('aria-expanded', String(open));
+      };
+      actionsToggle?.addEventListener('click', () => {
+        setActionsOpen(!actions?.classList.contains('is-open'));
+      });
+      document.addEventListener('pointerdown', (event) => {
+        if (actions?.classList.contains('is-open') && event.target instanceof Node && !actions.contains(event.target)) {
+          setActionsOpen(false);
+        }
+      });
+      document.addEventListener(
+        'keydown',
+        (event) => {
+          if (event.key === 'Escape' && actions?.classList.contains('is-open')) {
+            event.preventDefault();
+            setActionsOpen(false);
+            actionsToggle?.focus({ preventScroll: true });
+          }
+        },
+        true,
+      );
+      document.addEventListener('astro:before-swap', () => setActionsOpen(false));
+
+      bootCampScene();
+    </script>
+  </body>
+</html>

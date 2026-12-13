@@ -1,0 +1,555 @@
+/* 相册详情：营地留在背后，前景是一层炭灰哑光画廊。 */
+
+body.gallery {
+  background: #101113;
+}
+
+/* 灯箱是整页的观看状态，营地的导航和页脚暂时让位。 */
+body.gallery .hud,
+body.gallery .site-nav,
+body.gallery .top-actions,
+body.gallery .footer-meta,
+body.gallery .footer-links {
+  display: none;
+}
+
+body.gallery.reading #app {
+  filter: blur(10px) brightness(0.55) saturate(0.7);
+}
+
+body.gallery.reading #app::after {
+  background: radial-gradient(
+    90% 75% at 50% 44%,
+    transparent 12%,
+    rgba(5, 6, 8, 0.62) 100%
+  );
+}
+
+.album-gallery {
+  --g-ink: #f2ede4;
+  --g-ink-soft: rgba(242, 237, 228, 0.72);
+  --g-ink-faint: rgba(242, 237, 228, 0.54);
+  --g-rule: rgba(242, 237, 228, 0.16);
+  --g-rule-strong: rgba(242, 237, 228, 0.3);
+  --g-accent: #ffb066;
+  --g-ember: #ff8a3d;
+  --g-surface-2: #242528;
+  --g-sans: system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC",
+    "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --g-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia,
+    "Songti SC", "Noto Serif CJK SC", serif;
+  --g-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+    "PingFang SC", "Microsoft YaHei", monospace;
+  --g-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  position: fixed;
+  z-index: 50;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding:
+    calc(env(safe-area-inset-top) + clamp(12px, 2.2vw, 20px))
+    max(clamp(16px, 3vw, 36px), env(safe-area-inset-right))
+    calc(env(safe-area-inset-bottom) + clamp(10px, 1.8vw, 18px))
+    max(clamp(16px, 3vw, 36px), env(safe-area-inset-left));
+  overflow: hidden;
+  overscroll-behavior: none;
+  isolation: isolate;
+  color: var(--g-ink);
+  font-family: var(--g-sans);
+  background:
+    radial-gradient(120% 88% at 50% 32%, rgba(41, 42, 45, 0.5), transparent 64%),
+    linear-gradient(180deg, rgba(20, 21, 23, 0.82), rgba(13, 14, 16, 0.92));
+}
+
+/* 哑光表面的一层极细颗粒，避免大块深色显得像纯黑玻璃。 */
+.album-gallery::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.018) 0 1px,
+    transparent 1px 3px
+  );
+  opacity: 0.55;
+}
+
+.album-gallery:focus,
+.album-gallery:focus-visible {
+  outline: none;
+}
+
+.album-gallery-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.album-gallery-head,
+.album-gallery-view,
+.album-thumbs {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------- 顶栏：作品序号与关闭 ---------- */
+
+.album-gallery-head {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: clamp(8px, 1.4vw, 14px);
+}
+
+.album-gallery-kicker {
+  margin: 0;
+  color: var(--g-ink-soft);
+  font: 600 0.68rem/1.4 var(--g-mono);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.album-gallery-hint {
+  margin: 0.4rem 0 0;
+  color: var(--g-ink-faint);
+  font: 0.66rem/1.5 var(--g-mono);
+  letter-spacing: 0.08em;
+}
+
+.album-gallery-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--g-rule);
+  color: var(--g-ink-soft);
+  text-decoration: none;
+  transition:
+    color 160ms ease,
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+
+.album-gallery-close svg,
+.album-nav svg {
+  display: block;
+  fill: currentColor;
+}
+
+.album-gallery-close:active {
+  background: rgba(242, 237, 228, 0.08);
+}
+
+/* ---------- 画作与左右翻阅 ---------- */
+
+.album-gallery-view {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  padding-inline: clamp(52px, 6.4vw, 88px);
+}
+
+/* 左右翻页完全独立于作品内容、标题与缩略图，始终垂直居中于浏览器视口。 */
+.album-nav {
+  position: fixed;
+  top: 50%;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 64px;
+  border: 1px solid transparent;
+  color: var(--g-ink-faint);
+  text-decoration: none;
+  transform: translateY(-50%);
+  transition:
+    color 160ms ease,
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+
+.album-nav-prev {
+  left: max(clamp(16px, 3vw, 36px), env(safe-area-inset-left));
+}
+
+.album-nav-next {
+  right: max(clamp(16px, 3vw, 36px), env(safe-area-inset-right));
+}
+
+.album-nav-next svg {
+  transform: scaleX(-1);
+}
+
+.album-nav.is-disabled {
+  border-color: transparent;
+  background: transparent;
+  opacity: 0.22;
+  pointer-events: none;
+}
+
+.album-nav:active {
+  background: rgba(242, 237, 228, 0.07);
+}
+
+.album-piece {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+}
+
+/* 图片区吃掉剩余高度，横竖幅都靠 max-* 完整入屏，绝不裁切。 */
+.album-piece-mat {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: clamp(2px, 0.8vw, 10px);
+}
+
+.album-slide {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.album-slide[hidden] {
+  display: none;
+}
+
+.album-slide img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  background: var(--g-surface-2);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 30px 60px -34px rgba(0, 0, 0, 0.95);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-album-motion="switch"]) .album-gallery {
+    animation: album-gallery-in 260ms var(--g-ease-out) both;
+  }
+
+  html:not([data-album-motion="switch"]) .album-piece {
+    animation: album-piece-in 320ms var(--g-ease-out) both;
+  }
+
+  html[data-album-motion="switch"] .album-piece-caption {
+    animation: album-caption-in 220ms var(--g-ease-out) both;
+  }
+
+  .album-slide:not([hidden]) img {
+    animation: album-art-in 260ms var(--g-ease-out) both;
+  }
+}
+
+@keyframes album-gallery-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes album-piece-in {
+  from {
+    transform: translateY(10px) scale(0.96);
+  }
+}
+
+@keyframes album-caption-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes album-art-in {
+  from {
+    opacity: 0;
+    transform: scale(0.995);
+  }
+}
+
+/* ---------- 图下标题与说明 ---------- */
+
+.album-piece-caption {
+  flex: none;
+  width: min(100%, 48rem);
+  min-width: 0;
+  margin: clamp(10px, 1.6vw, 18px) auto 0;
+}
+
+.album-piece-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  color: var(--g-ink-faint);
+  font: 0.68rem/1.5 var(--g-mono);
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.album-piece-meta::before {
+  content: "";
+  flex: none;
+  width: 4px;
+  height: 4px;
+  background: var(--g-ember);
+}
+
+.album-piece-title {
+  margin: 0.55rem 0;
+  color: var(--g-ink);
+  font: 400 clamp(1.55rem, 2.6vw, 2.3rem)/1.15 var(--g-serif);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.album-piece-summary {
+  max-width: 46em;
+  margin: 0;
+  color: var(--g-ink-soft);
+  font-size: clamp(0.94rem, 1.2vw, 1.02rem);
+  line-height: 1.75;
+  text-wrap: pretty;
+}
+
+.album-piece-summary > :first-child { margin-top: 0; }
+.album-piece-summary > :last-child { margin-bottom: 0; }
+
+/* ---------- 系列底部缩略图 ---------- */
+
+.album-thumbs {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  justify-content: safe center;
+  gap: 8px;
+  max-width: 100%;
+  padding: clamp(10px, 1.6vw, 16px) 6px 2px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--g-rule-strong) transparent;
+}
+
+.album-thumb {
+  position: relative;
+  flex: none;
+  width: clamp(48px, 5vw, 64px);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1px solid var(--g-rule);
+  border-radius: 0;
+  background: var(--g-surface-2);
+  opacity: 0.5;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  transition:
+    opacity 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.album-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.album-thumb[aria-pressed="true"] {
+  border-color: var(--g-accent);
+  box-shadow: 0 0 0 1px var(--g-accent);
+  opacity: 1;
+}
+
+.album-thumb-index {
+  position: absolute;
+  bottom: 3px;
+  left: 3px;
+  padding: 1px 3px 2px;
+  background: rgba(8, 9, 11, 0.72);
+  color: #f2ede4;
+  font: 0.55rem/1 var(--g-mono);
+  letter-spacing: 0.08em;
+}
+
+/* ---------- 指针与键盘 ---------- */
+
+.album-gallery-close:focus-visible,
+.album-nav:focus-visible,
+.album-thumb:focus-visible {
+  outline: 2px solid var(--g-accent);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .album-gallery-close:hover {
+    border-color: var(--g-accent);
+    color: var(--g-accent);
+    background: rgba(242, 237, 228, 0.05);
+  }
+
+  .album-nav:hover {
+    border-color: var(--g-rule);
+    color: var(--g-accent);
+    background: rgba(242, 237, 228, 0.05);
+  }
+
+  .album-thumb:hover {
+    opacity: 0.82;
+  }
+
+  .album-thumb[aria-pressed="true"]:hover {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .album-gallery-close,
+  .album-nav,
+  .album-thumb {
+    transition: none;
+  }
+
+  .album-gallery,
+  .album-piece,
+  .album-piece-caption,
+  .album-slide img {
+    animation: none;
+  }
+}
+
+/* ---------- 手机 ---------- */
+
+@media (max-width: 760px) {
+  .album-gallery {
+    padding:
+      calc(env(safe-area-inset-top) + 10px)
+      max(12px, env(safe-area-inset-right))
+      calc(env(safe-area-inset-bottom) + 8px)
+      max(12px, env(safe-area-inset-left));
+  }
+
+  .album-gallery-hint {
+    display: none;
+  }
+
+  .album-gallery-view {
+    padding-inline: 0;
+  }
+
+  .album-piece-mat {
+    padding: 0;
+  }
+
+  /* 手机上把箭头压在画面两侧，始终居中于浏览器视口高度，把宽度留给作品。 */
+  .album-nav {
+    width: 44px;
+    height: 56px;
+    border-color: var(--g-rule);
+    background: rgba(12, 13, 15, 0.72);
+  }
+
+  .album-nav-prev {
+    left: max(10px, env(safe-area-inset-left));
+  }
+
+  .album-nav-next {
+    right: max(10px, env(safe-area-inset-right));
+  }
+
+  .album-piece-caption {
+    width: 100%;
+    margin-top: 0.8rem;
+  }
+
+  .album-piece-title {
+    font-size: clamp(1.4rem, 6vw, 1.85rem);
+  }
+
+  .album-piece-summary {
+    font-size: 0.92rem;
+    line-height: 1.68;
+  }
+
+  .album-thumb {
+    width: 52px;
+  }
+}
+
+/* 横屏手机、矮窗口：压缩说明，优先保住整幅作品。 */
+@media (max-height: 560px) {
+  .album-gallery {
+    padding-top: calc(env(safe-area-inset-top) + 8px);
+    padding-bottom: calc(env(safe-area-inset-bottom) + 6px);
+  }
+
+  .album-gallery-kicker {
+    font-size: 0.6rem;
+  }
+
+  .album-gallery-hint {
+    display: none;
+  }
+
+  .album-piece-caption {
+    margin-top: 6px;
+  }
+
+  .album-piece-title {
+    margin: 0.2rem 0 0.3rem;
+    font-size: clamp(1.1rem, 2.4vw, 1.5rem);
+  }
+
+  .album-piece-summary {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 0.84rem;
+    line-height: 1.55;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .album-thumbs {
+    padding-top: 6px;
+  }
+
+  .album-thumb {
+    width: 42px;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

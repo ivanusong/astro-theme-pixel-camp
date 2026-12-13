@@ -1,0 +1,762 @@
+.journal-stage {
+  --j-paper: #f3e9d4;
+  --j-paper-2: #e9dcc2;
+  --j-ink: #322a1f;
+  --j-ink-soft: #665640;
+  --j-ink-faint: #77654d;
+  --j-rule: #d6c5a6;
+  --j-rule-strong: #bda783;
+  --j-ember: #97431f;
+  --j-wash: rgba(120, 88, 42, 0.07);
+  --j-edge: rgba(255, 255, 255, 0.45);
+  --j-spine: rgba(70, 46, 18, 0.14);
+  --j-shade: rgba(56, 34, 8, 0.3);
+  --j-shadow: rgba(50, 32, 10, 0.48);
+  --j-selection: rgba(151, 67, 31, 0.2);
+
+  --j-sans: system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC",
+    "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --j-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+    "PingFang SC", "Microsoft YaHei", monospace;
+
+  --j-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --j-turn-angle: 13deg;
+  --j-turn-shift: 2.5%;
+  --j-turn-perspective: 1500px;
+
+  position: fixed;
+  z-index: 16;
+  inset: max(4.3rem, env(safe-area-inset-top)) 0 max(4rem, env(safe-area-inset-bottom));
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: max(calc(22svh - 4.3rem), 1rem) max(5vw, env(safe-area-inset-left), env(safe-area-inset-right)) 2rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--j-ink-faint) transparent;
+  color: var(--j-ink);
+  font-family: var(--j-sans);
+  line-height: 1.8;
+}
+
+body.is-night .journal-stage {
+  --j-paper: #c7af8d;
+  --j-paper-2: #c0a783;
+  --j-ink: #33291f;
+  --j-ink-soft: #504031;
+  --j-ink-faint: #584637;
+  --j-rule: #a8906f;
+  --j-rule-strong: #8e7557;
+  --j-ember: #783811;
+}
+
+/* ---------- 纸面 ---------- */
+
+.journal {
+  --back-inset: 1.1rem;
+  --j-pad-inline: clamp(1.25rem, 5vw, 3.1rem);
+  --j-pad-bottom: clamp(1.7rem, 4.5vw, 2.9rem);
+
+  position: relative;
+  width: min(100%, 47rem);
+  margin-inline: auto;
+  padding: var(--back-inset) var(--j-pad-inline) var(--j-pad-bottom);
+  overflow: clip;
+  border-radius: 3px 6px 5px 3px;
+  background-color: color-mix(in srgb, var(--j-paper) 96%, transparent);
+  background-image:
+    radial-gradient(120% 55% at 16% 0%, rgba(255, 255, 255, 0.32), transparent 62%),
+    radial-gradient(circle at 1px 1px, rgba(90, 66, 32, 0.05) 1px, transparent 0);
+  background-size: 100% 100%, 11px 11px;
+  background-repeat: no-repeat, repeat;
+  box-shadow:
+    inset 0 0 0 1px var(--j-edge),
+    0 2px 6px rgba(50, 32, 10, 0.08),
+    0 30px 50px -34px var(--j-shadow);
+  overflow-wrap: break-word;
+  transition: background-color 300ms ease, box-shadow 300ms ease;
+}
+
+body.is-night .journal:where(:not(.post-paper)) {
+  background-image:
+    radial-gradient(120% 55% at 16% 0%, rgba(255, 200, 140, 0.05), transparent 62%),
+    radial-gradient(circle at 1px 1px, rgba(255, 230, 190, 0.035) 1px, transparent 0);
+}
+
+/* 左侧装订：一道压痕加一排缝线，别让正文压到缝线上 */
+.journal::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 1rem;
+  border-radius: inherit;
+  background:
+    linear-gradient(90deg, var(--j-spine), transparent 72%) 0 0 / 100% 100%
+      no-repeat,
+    repeating-linear-gradient(
+        180deg,
+        var(--j-rule-strong) 0 5px,
+        transparent 5px 14px
+      )
+      right 0.28rem top 0 / 1px 100% no-repeat;
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+.post-paper {
+  --paper-dot: rgb(99 73 40 / 11%);
+  --paper-light: rgb(255 253 243 / 32%);
+  --stitch-hole: rgb(86 57 31 / 34%);
+}
+
+body.is-night .post-paper {
+  --paper-dot: rgb(241 218 177 / 9%);
+  --paper-light: rgb(255 219 151 / 48%);
+  --stitch-hole: rgb(0 0 0 / 55%);
+}
+
+.journal.post-paper {
+  background-image:
+    radial-gradient(ellipse at left top, var(--paper-light), transparent 72%),
+    radial-gradient(circle at 2px 2px, var(--paper-dot) 0.5px, transparent 1.15px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='grain' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.26 .7' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath opacity='.09' filter='url(%23grain)' d='M0 0h160v160H0z'/%3E%3C/svg%3E");
+  background-size: 100% 36rem, 11px 11px, 160px 160px;
+  background-repeat: no-repeat, repeat, repeat;
+}
+
+.post-paper::before {
+  background:
+    linear-gradient(var(--j-rule-strong) 0 4px, transparent 4px)
+      10px 3px / 1px 12px repeat-y,
+    radial-gradient(ellipse 1.5px 1px at center, var(--stitch-hole), transparent)
+      9px 1px / 3px 12px repeat-y,
+    linear-gradient(90deg, var(--j-spine), transparent 75%);
+}
+
+/* 翻页时扫过纸面的阴影，只在动画期间出现 */
+.journal::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--j-shade), transparent 56%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.journal ::selection {
+  background: var(--j-selection);
+}
+
+.journal a:focus-visible {
+  outline: 2px solid var(--j-ember);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.journal-back {
+  position: absolute;
+  inset: 0.5rem 0.5rem auto auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--j-ink-soft);
+}
+
+.journal-back svg {
+  width: 18px;
+  height: 18px;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .journal-back svg {
+    transition: transform 160ms var(--j-ease-out);
+  }
+
+  .journal-back:hover svg {
+    transform: translateX(-2px);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .journal-back:hover,
+  .turn-index:hover {
+    color: var(--j-ember);
+  }
+
+  .turn-index:hover {
+    text-decoration: underline;
+  }
+}
+
+.journal-stage {
+  --fade-top: 0px;
+  --fade-bottom: 0px;
+  /* 两端共用同一条缓入缓出曲线，遮罩长度随纸面滚动独立变化。 */
+  --edge-ramp: transparent, rgb(0 0 0 / 4.3%) 12.5%, rgb(0 0 0 / 15.6%) 25%,
+    rgb(0 0 0 / 31.6%) 37.5%, rgb(0 0 0 / 68.4%) 62.5%,
+    rgb(0 0 0 / 84.4%) 75%, rgb(0 0 0 / 95.7%) 87.5%, black;
+  mask-image: linear-gradient(to bottom, var(--edge-ramp)),
+    linear-gradient(to top, var(--edge-ramp)),
+    linear-gradient(to bottom, transparent var(--fade-top), black 0,
+      black calc(100% - var(--fade-bottom)), transparent 0);
+  mask-size: 100% var(--fade-top), 100% var(--fade-bottom), 100% 100%;
+  mask-position: top, bottom, center;
+  mask-repeat: no-repeat;
+}
+
+/* ---------- 页头 ---------- */
+
+.journal-head {
+  padding-top: 1.6rem;
+  padding-bottom: clamp(1.3rem, 3.2vw, 2rem);
+  margin-bottom: clamp(1.4rem, 3.6vw, 2.3rem);
+  border-bottom: 1px dashed var(--j-rule);
+}
+
+.journal-kicker {
+  padding-inline-start: 2px;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0 0 0.9rem;
+  font: 600 0.72rem/1.4 var(--j-mono);
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  color: var(--j-ink-soft);
+}
+
+.journal-kicker::before {
+  content: "";
+  flex: none;
+  width: 0.45rem;
+  height: 0.45rem;
+  background: var(--j-ember);
+  transform: rotate(45deg);
+}
+
+.journal-kicker time {
+  font: inherit;
+  letter-spacing: 0.08em;
+  color: var(--j-ink-soft);
+}
+
+.journal-head h1 {
+  margin: 0 0 0.75rem;
+  margin-inline-start: -3px;
+  color: var(--j-ink);
+  font: 400 clamp(1.875rem, 5vw, 2.875rem)/1.24 "Iowan Old Style", "Palatino Linotype",
+    "Book Antiqua", Georgia, "Songti SC", "Noto Serif CJK SC", serif;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.journal-head .journal-list-title {
+  margin-top: 0.65rem;
+}
+
+.journal-lede {
+  max-width: 34em;
+  margin: 0;
+  color: var(--j-ink-soft);
+  font-size: clamp(1rem, 1.7vw, 1.09rem);
+  line-height: 1.78;
+  text-wrap: pretty;
+}
+
+.journal-meta {
+  margin: 1rem 0 0;
+  font: 0.78rem/1.6 var(--j-mono);
+  letter-spacing: 0.06em;
+  color: var(--j-ink-faint);
+}
+
+.journal-empty {
+  margin: 0;
+  padding: 1.4rem 0;
+  color: var(--j-ink-soft);
+  font-style: normal;
+  border-bottom: 1px dashed var(--j-rule);
+}
+
+/* ---------- 目录页的条目 ---------- */
+
+.entries {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entry + .entry {
+  border-top: 1px solid var(--j-rule);
+}
+
+.entry-link {
+  display: grid;
+  grid-template-columns: 6.2rem minmax(0, 1fr) 1.4rem;
+  gap: clamp(0.6rem, 2.4vw, 1.5rem);
+  align-items: start;
+  padding: 1.15rem 0.35rem 1.15rem 0.15rem;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 2px;
+  transition: background-color 160ms ease;
+}
+
+.entry-date {
+  padding-top: 0.15em;
+  color: var(--j-ink-faint);
+  font: 0.78rem/1.6 var(--j-mono);
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.entry-link h2 {
+  margin: 0;
+  color: var(--j-ink);
+  font: 600 clamp(1.15rem, 2.4vw, 1.32rem)/1.42 var(--j-sans);
+  letter-spacing: -0.005em;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.22em;
+  transition: color 160ms ease, text-decoration-color 160ms ease;
+}
+
+.entry-link p {
+  margin: 0.35rem 0 0;
+  color: var(--j-ink-soft);
+  font-size: 0.94rem;
+  line-height: 1.68;
+}
+
+.entry-go {
+  justify-self: end;
+  padding-top: 0.1em;
+  color: var(--j-ember);
+  font-family: var(--j-mono);
+  transition: transform 160ms var(--j-ease-out);
+}
+
+.entry-link:active {
+  background: var(--j-wash);
+}
+
+.entry-link:focus-visible {
+  outline: 2px solid var(--j-ember);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .entry-link:hover {
+    background: var(--j-wash);
+  }
+
+  .entry-link:hover h2 {
+    color: var(--j-ember);
+    text-decoration-color: currentColor;
+  }
+
+  .entry-link:hover .entry-go {
+    transform: translateX(3px);
+  }
+}
+
+/* ---------- 正文 ---------- */
+
+.journal-head,
+.prose,
+.journal-turns {
+  max-width: 41rem;
+  margin-inline: auto;
+}
+
+.prose {
+  font-size: clamp(1.02rem, 1.5vw, 1.07rem);
+  line-height: 1.9;
+}
+
+.prose > :first-child {
+  margin-top: 0;
+}
+
+.prose > :last-child {
+  margin-bottom: 0;
+}
+
+.prose p,
+.prose ul,
+.prose ol,
+.prose pre,
+.prose blockquote,
+.prose table {
+  margin: 0 0 1.15em;
+}
+
+.prose h2,
+.prose h3,
+.prose h4 {
+  color: var(--j-ink);
+  font-family: var(--j-sans);
+  font-weight: 600;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.prose h2 {
+  margin: 2.2em 0 0.7em;
+  font-size: 1.45rem;
+}
+
+.prose h3 {
+  margin: 1.9em 0 0.6em;
+  font-size: 1.2rem;
+}
+
+.prose h4 {
+  margin: 1.7em 0 0.5em;
+  font-size: 1.05rem;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.35em;
+}
+
+.prose li + li {
+  margin-top: 0.35em;
+}
+
+.prose li::marker {
+  color: var(--j-ember);
+}
+
+.prose a {
+  color: var(--j-ember);
+  text-decoration: underline;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-thickness 140ms ease, color 140ms ease;
+}
+
+.prose a:hover {
+  text-decoration-thickness: 0.12em;
+}
+
+.prose strong {
+  font-weight: 650;
+}
+
+.prose code {
+  padding: 0.12em 0.34em;
+  border-radius: 2px;
+  background: var(--j-wash);
+  font: 0.88em/1.55 var(--j-mono);
+}
+
+/* Astro/Shiki 会给代码块内联一套深色主题和 token 颜色。
+   这里只补边框与内边距，别单独覆盖背景色，否则 token 会失去对比。 */
+.prose pre {
+  padding: 0.95rem 1.1rem;
+  overflow-x: auto;
+  border: 1px solid var(--j-rule);
+  border-radius: 4px;
+  background: var(--j-paper-2);
+  font: 0.88rem/1.7 var(--j-mono);
+}
+
+.prose pre code {
+  padding: 0;
+  background: none;
+  font: inherit;
+}
+
+.prose blockquote {
+  padding: 0.15em 0 0.15em 1.1rem;
+  border-left: 2px solid var(--j-ember);
+  color: var(--j-ink-soft);
+}
+
+.prose blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+.prose img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.6em 0;
+  border-radius: 3px;
+}
+
+.prose hr {
+  margin: 2.4em 0;
+  border: 0;
+  border-top: 1px dashed var(--j-rule-strong);
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.prose th,
+.prose td {
+  padding: 0.5em 0.65em;
+  border-bottom: 1px solid var(--j-rule);
+  text-align: left;
+}
+
+.prose th {
+  color: var(--j-ink-soft);
+  font: 600 0.8rem/1.5 var(--j-mono);
+  letter-spacing: 0.04em;
+}
+
+/* ---------- 翻页 ---------- */
+
+.journal-turns {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: clamp(1.5rem, 4vw, 2.6rem);
+  padding-top: clamp(0.9rem, 1.6vw, 1.2rem);
+  border-top: 1px dashed var(--j-rule);
+}
+
+.turn-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--j-rule);
+  border-radius: 3px;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.turn-link small {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  color: var(--j-ink-faint);
+  font: 0.7rem/1.4 var(--j-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.turn-title {
+  color: var(--j-ink);
+  font: 500 0.92rem/1.55 var(--j-sans);
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.turn-index {
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  min-height: 44px;
+  padding-inline: 0.5rem;
+  color: var(--j-ink-faint);
+  font: 0.75rem/1.4 var(--j-sans);
+  text-decoration: none;
+}
+
+@media (width < 560px) {
+  .turn-next small {
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+  }
+}
+
+@media (min-width: 560px) {
+  .journal-turns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .turn-index {
+    grid-column: 1 / -1;
+  }
+
+  .turn-next {
+    grid-column: 2;
+    text-align: right;
+    align-items: flex-end;
+  }
+}
+
+.turn-link:active {
+  background: var(--j-wash);
+}
+
+.turn-link:focus-visible {
+  outline: 2px solid var(--j-ember);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .turn-link:hover {
+    border-color: var(--j-ember);
+    background: var(--j-wash);
+  }
+
+  .turn-prev:hover small [aria-hidden] {
+    transform: translateX(-2px);
+  }
+
+  .turn-next:hover small [aria-hidden] {
+    transform: translateX(2px);
+  }
+
+  .turn-link small [aria-hidden] {
+    transition: transform 160ms var(--j-ease-out);
+  }
+}
+
+/* ---------- 打开 / 翻页 / 合上 ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .journal {
+    animation: journal-open 320ms var(--j-ease-out) both;
+  }
+
+  /* 从别的手记翻过来：共享脚本会先设 html[data-journal-motion="turn"]；
+     若同时带上 data-journal-direction="prev|next"（取自链接的 data-journal-turn），
+     纸页就从对应一侧掀起；没带方向时按“下一篇”从右侧翻。 */
+  html[data-journal-motion="turn"] .journal {
+    transform-origin: left center;
+    animation: journal-turn-next 480ms var(--j-ease-out) both;
+  }
+
+  html[data-journal-motion="turn"] .journal::after {
+    animation: journal-shade 480ms var(--j-ease-out) both;
+  }
+
+  html[data-journal-motion="turn"][data-journal-direction="prev"] .journal {
+    transform-origin: right center;
+    animation-name: journal-turn-prev;
+  }
+
+  html[data-journal-motion="turn"][data-journal-direction="prev"] .journal::after {
+    transform: scaleX(-1);
+    animation-name: journal-shade;
+  }
+}
+
+@keyframes journal-open {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+@keyframes journal-turn-next {
+  from {
+    opacity: 0.45;
+    transform: perspective(var(--j-turn-perspective))
+      rotateY(calc(-1 * var(--j-turn-angle))) translateX(var(--j-turn-shift));
+  }
+}
+
+@keyframes journal-turn-prev {
+  from {
+    opacity: 0.45;
+    transform: perspective(var(--j-turn-perspective))
+      rotateY(var(--j-turn-angle))
+      translateX(calc(-1 * var(--j-turn-shift)));
+  }
+}
+
+@keyframes journal-shade {
+  from {
+    opacity: 0.9;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+/* 减少动态：保留一次短淡入，去掉位移与旋转 */
+@media (prefers-reduced-motion: reduce) {
+  .journal,
+  html[data-journal-motion="turn"] .journal {
+    animation: journal-fade 160ms ease-out both;
+  }
+
+  .journal::after {
+    animation: none;
+    opacity: 0;
+  }
+
+  .entry-link,
+  .entry-link h2,
+  .entry-go,
+  .turn-link,
+  .turn-link small [aria-hidden] {
+    transition: none;
+  }
+}
+
+@keyframes journal-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .journal-stage {
+    inset: calc(env(safe-area-inset-top) + 5.8rem) 0 calc(max(8px, env(safe-area-inset-bottom)) + 52px);
+    padding: max(2rem, calc(41svh - 5.8rem)) max(16px, env(safe-area-inset-left), env(safe-area-inset-right)) 2rem;
+  }
+
+  .journal {
+    --j-pad-inline: clamp(2rem, 6vw, 2.75rem);
+    --j-turn-angle: 8deg;
+    --j-turn-shift: 1.5%;
+    --j-turn-perspective: 1100px;
+  }
+
+  .journal-head h1 {
+    font-size: clamp(1.8rem, 8vw, 2.45rem);
+  }
+
+  .prose {
+    font-size: 1.05rem;
+    line-height: 1.85;
+  }
+
+  .entry-link {
+    grid-template-columns: minmax(0, 1fr) 1.25rem;
+    grid-template-areas:
+      "date go"
+      "body go";
+    gap: 0.35rem 0.75rem;
+    padding: 1.05rem 0.25rem;
+  }
+
+  .entry-date {
+    grid-area: date;
+    padding-top: 0;
+  }
+
+  .entry-body {
+    grid-area: body;
+  }
+
+  .entry-go {
+    grid-area: go;
+    align-self: center;
+  }
+}
+
+body.reading-journal #app {
+  filter: none;
+}

@@ -1,0 +1,17 @@
+---
+/** 纸面右上角的像素返回图标：home 回营地，arrow 回上一级。 */
+interface Props {
+  kind?: 'home' | 'arrow';
+}
+
+const { kind = 'home' } = Astro.props;
+---
+{kind === 'arrow' ? (
+  <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" shape-rendering="crispEdges">
+    <path fill="currentColor" d="M4 2h2v3h5v2H6v3H4V8H2V7H1V5h1V4h2z" />
+  </svg>
+) : (
+  <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" shape-rendering="crispEdges">
+    <path fill="currentColor" fill-rule="evenodd" d="M5 1h2v2h2v2h2v2H1V5h2V3h2zM2 8h3v3H2zm5 0h3v3H7z" />
+  </svg>
+)}

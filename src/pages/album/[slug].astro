@@ -1,0 +1,165 @@
+---
+import { Image } from 'astro:assets';
+import AlbumImage from '../../components/AlbumImage.astro';
+import T from '../../components/T.astro';
+import { site } from '../../content.js';
+import { LOCALES, i18nAttrs, t } from '../../i18n.js';
+import AlbumLayout from '../../layouts/AlbumLayout.astro';
+import { getAlbum, padIndex, type AlbumWork } from '../../lib/album';
+
+export async function getStaticPaths() {
+  const album = getAlbum();
+  return album.map((work, index) => ({
+    params: { slug: work.slug },
+    props: {
+      work,
+      index,
+      total: album.length,
+      prevWork: album[index - 1] ?? null,
+      nextWork: album[index + 1] ?? null,
+    },
+  }));
+}
+
+interface Props {
+  work: AlbumWork;
+  index: number;
+  total: number;
+  prevWork: AlbumWork | null;
+  nextWork: AlbumWork | null;
+}
+
+const { work, index, total, prevWork, nextWork } = Astro.props;
+const isSeries = work.images.length > 1;
+const { Content } = work;
+const title = Object.fromEntries(LOCALES.map((locale) => [
+  locale,
+  `${work.title} · ${t(locale, 'album.title')} · ${site.name}`,
+]));
+const description = work.title;
+// 画作按原比例完整入屏：手机上按屏宽，桌面同时受屏高约束。
+const gallerySizes = (image: AlbumWork['images'][number]) => image.src.height >= image.src.width
+  ? '(max-width: 760px) 92vw, min(76vw, 72vh)'
+  : '(max-width: 760px) 92vw, 76vw';
+const thumbSizes = '(max-width: 760px) 60px, 72px';
+---
+<AlbumLayout {title} {description}>
+  <main class="album-gallery" data-album-gallery tabindex="-1" aria-labelledby="album-work-title">
+    <svg class="album-gallery-sprite" aria-hidden="true" focusable="false">
+      <symbol id="album-pixel-arrow" viewBox="0 0 12 12">
+        <path fill="currentColor" d="M8 1h2v2H8zM7 2h2v2H7zM6 3h2v2H6zM5 4h2v2H5zM4 5h2v2H4zM5 6h2v2H5zM6 7h2v2H6zM7 8h2v2H7zM8 9h2v2H8zM3 5h5v2H3z" />
+      </symbol>
+      <symbol id="album-pixel-close" viewBox="0 0 12 12">
+        <path fill="currentColor" d="M2 2h2v2H2zM8 2h2v2H8zM3 3h2v2H3zM7 3h2v2H7zM4 4h2v2H4zM6 4h2v2H6zM5 5h2v2H5zM4 6h2v2H4zM6 6h2v2H6zM3 7h2v2H3zM7 7h2v2H7zM2 8h2v2H2zM8 8h2v2H8z" />
+      </symbol>
+    </svg>
+
+    <header class="album-gallery-head">
+      <div>
+        <p class="album-gallery-kicker">ALBUM · {padIndex(index + 1)} / {padIndex(total)}</p>
+        <p class="album-gallery-hint"><T k="album.keyboardHint" /></p>
+      </div>
+      <a
+        class="album-gallery-close"
+        href={site.links.album}
+        data-album-close
+        {...i18nAttrs({ label: 'album.close', title: 'album.backAlbum' })}
+      >
+        <svg viewBox="0 0 12 12" width="24" height="24" aria-hidden="true" shape-rendering="crispEdges">
+          <use href="#album-pixel-close" />
+        </svg>
+      </a>
+    </header>
+
+    {prevWork ? (
+      <a
+        class="album-nav album-nav-prev"
+        href={`/album/${prevWork.slug}/`}
+        rel="prev"
+        data-album-nav="prev"
+      >
+        <svg viewBox="0 0 12 12" width="24" height="24" aria-hidden="true" shape-rendering="crispEdges">
+          <use href="#album-pixel-arrow" />
+        </svg>
+        <span class="sr-only"><T k="album.viewerPrev" /> · {prevWork.title}</span>
+      </a>
+    ) : (
+      <span class="album-nav album-nav-prev is-disabled" aria-hidden="true">
+        <svg viewBox="0 0 12 12" width="24" height="24" shape-rendering="crispEdges">
+          <use href="#album-pixel-arrow" />
+        </svg>
+      </span>
+    )}
+
+    <div class="album-gallery-view">
+      <figure class="album-piece">
+        <div class="album-piece-mat">
+          {work.images.map((image, imageIndex) => (
+            <div
+              class="album-slide"
+              id={`album-slide-${imageIndex + 1}`}
+              data-album-slide={imageIndex}
+              hidden={imageIndex !== 0}
+            >
+              <AlbumImage image={image} sizes={gallerySizes(image)} priority={imageIndex === 0 || isSeries} />
+            </div>
+          ))}
+        </div>
+
+        <figcaption class="album-piece-caption">
+          <p class="album-piece-meta">
+            <span>
+              {isSeries ? <T k="album.series" vars={{ n: work.images.length }} /> : <T k="album.single" />}
+            </span>
+          </p>
+          <h1 class="album-piece-title" id="album-work-title">{work.title}</h1>
+          {Content && <div class="album-piece-summary"><Content /></div>}
+        </figcaption>
+      </figure>
+    </div>
+
+    {nextWork ? (
+      <a
+        class="album-nav album-nav-next"
+        href={`/album/${nextWork.slug}/`}
+        rel="next"
+        data-album-nav="next"
+      >
+        <svg viewBox="0 0 12 12" width="24" height="24" aria-hidden="true" shape-rendering="crispEdges">
+          <use href="#album-pixel-arrow" />
+        </svg>
+        <span class="sr-only"><T k="album.viewerNext" /> · {nextWork.title}</span>
+      </a>
+    ) : (
+      <span class="album-nav album-nav-next is-disabled" aria-hidden="true">
+        <svg viewBox="0 0 12 12" width="24" height="24" shape-rendering="crispEdges">
+          <use href="#album-pixel-arrow" />
+        </svg>
+      </span>
+    )}
+
+    {isSeries && (
+      <div class="album-thumbs" role="group" {...i18nAttrs({ label: 'album.thumbs' })}>
+        {work.images.map((image, imageIndex) => (
+          <button
+            class="album-thumb"
+            type="button"
+            data-album-thumb={imageIndex}
+            aria-pressed={imageIndex === 0 ? 'true' : 'false'}
+            aria-controls={`album-slide-${imageIndex + 1}`}
+          >
+            <Image
+              src={image.src}
+              alt=""
+              widths={image.widths}
+              sizes={thumbSizes}
+              loading="lazy"
+            />
+            <span class="album-thumb-index" aria-hidden="true">{padIndex(imageIndex + 1)}</span>
+            <span class="sr-only">{imageIndex + 1} · {image.alt}</span>
+          </button>
+        ))}
+      </div>
+    )}
+  </main>
+</AlbumLayout>
