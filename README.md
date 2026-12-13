@@ -10,10 +10,10 @@ An interactive Three.js campsite for your Astro journal, gallery and portfolio.
 
 ## Install
 
-Use Node.js 24 and replace `OWNER` with the GitHub repository owner.
+Use Node.js 24.
 
 ```sh
-bun create astro@latest my-camp --template OWNER/astro-theme-pixel-camp
+bun create astro@latest my-camp --template ivanusong/astro-theme-pixel-camp
 cd my-camp
 bun run dev
 ```
@@ -21,7 +21,7 @@ bun run dev
 <details>
 <summary>Already using Astro 7.5.1 or later in the 7.x series?</summary>
 
-Run `bun add github:OWNER/astro-theme-pixel-camp#v1.0.0` instead. The theme provides the home, journal and album routes and MDX. Remove conflicting routes and duplicate MDX integrations.
+Run `bun add github:ivanusong/astro-theme-pixel-camp#v1.0.0` instead. The theme provides the home, journal and album routes and MDX. Remove conflicting routes and duplicate MDX integrations.
 
 | File | Minimal setup |
 | --- | --- |

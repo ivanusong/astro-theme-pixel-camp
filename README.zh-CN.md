@@ -10,10 +10,10 @@
 
 ## 安装
 
-推荐使用 Node.js 24。把 `OWNER` 换成 GitHub 仓库所有者的用户名或组织名。
+推荐使用 Node.js 24。
 
 ```sh
-bun create astro@latest my-camp --template OWNER/astro-theme-pixel-camp
+bun create astro@latest my-camp --template ivanusong/astro-theme-pixel-camp
 cd my-camp
 bun run dev
 ```
@@ -21,7 +21,7 @@ bun run dev
 <details>
 <summary>已有 Astro 7 项目（7.5.1 及以上）？</summary>
 
-跳过新建步骤，运行 `bun add github:OWNER/astro-theme-pixel-camp#v1.0.0`。主题已提供首页、日志、相册路由和 MDX，请移除冲突的本地路由和重复的 MDX 集成。
+跳过新建步骤，运行 `bun add github:ivanusong/astro-theme-pixel-camp#v1.0.0`。主题已提供首页、日志、相册路由和 MDX，请移除冲突的本地路由和重复的 MDX 集成。
 
 | 文件 | 最小配置 |
 | --- | --- |
