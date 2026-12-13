@@ -1,5 +1,5 @@
 ---
 title: Afterglow
-order: 1
+order: 4
 ---
 The last light on the lake, framed by spruce trees.

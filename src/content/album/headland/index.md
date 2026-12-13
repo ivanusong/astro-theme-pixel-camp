@@ -1,5 +1,5 @@
 ---
 title: On the headland
-order: 4
+order: 6
 ---
-Two studies of the same lighthouse, a few hours apart.
+The same lighthouse at dawn, dusk and midnight.

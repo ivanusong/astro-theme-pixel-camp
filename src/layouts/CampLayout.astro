@@ -210,7 +210,7 @@ const navigation = [
           {album.map((work) => (
             <a class:list={['easel-preview', { 'is-wide': work.wide }]} href={`${home}album/${work.slug}/`}>
               <AlbumImage image={work.images[0]} sizes={work.wide ? '(max-width: 600px) 90vw, 490px' : '(max-width: 600px) 43vw, 240px'} />
-              <span>{work.title}</span>
+              <span>{work.title}{work.images.length > 1 && <> · <T k="album.series" vars={{ n: work.images.length }} /></>}</span>
             </a>
           ))}
         </div>
