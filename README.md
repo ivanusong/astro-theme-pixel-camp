@@ -2,14 +2,36 @@
 
 An Astro starter for a journal, gallery and portfolio. Drag the Three.js campsite to explore. Open the tent to read, the easel to browse artwork, or the backpack to see projects. The navigation also links directly to each stop.
 
-## Run locally
+## Installation
 
-Use Bun and a Node.js version supported by Astro 6.
+Use a Node.js version supported by Astro 6. Once the template is on GitHub, replace `OWNER` with the account or organization that hosts it. Choose one of the following commands and accept the prompt to install dependencies.
+
+### Bun
+
+```sh
+bun create astro@latest my-camp --template OWNER/astro-theme-pixel-camp
+cd my-camp
+bun run dev
+```
+
+### npm
+
+```sh
+npm create astro@latest my-camp -- --template OWNER/astro-theme-pixel-camp
+cd my-camp
+npm run dev
+```
+
+### From a local checkout
+
+If you already have the source, run these commands from the repository root.
 
 ```sh
 bun install
 bun run dev
 ```
+
+The optional post creation script below requires Bun. You can also write posts directly in Markdown or MDX.
 
 ## Make the camp yours
 
