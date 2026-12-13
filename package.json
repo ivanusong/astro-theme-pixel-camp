@@ -12,7 +12,22 @@
   },
   "dependencies": {
     "@astrojs/mdx": "8.2.0",
-    "astro": "7.5.1",
     "three": "^0.181.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./integration.d.ts",
+      "default": "./integration.mjs"
+    },
+    "./content": "./src/content.config.ts"
+  },
+  "bin": {
+    "pixel-camp-new": "./scripts/new.mjs"
+  },
+  "peerDependencies": {
+    "astro": "^7.5.1"
+  },
+  "devDependencies": {
+    "astro": "7.5.1"
   }
 }

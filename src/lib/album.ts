@@ -1,8 +1,8 @@
 import type { ImageMetadata, MarkdownInstance } from 'astro';
 
 type WorkNote = MarkdownInstance<{ title?: string; order?: number; date?: string | Date }>;
-const notes = import.meta.glob<WorkNote>('../content/album/*/*.md', { eager: true });
-const pictures = import.meta.glob<ImageMetadata>('../content/album/*/*.{webp,png,jpg,jpeg,avif}', {
+const notes = import.meta.glob<WorkNote>('/src/content/album/*/*.md', { eager: true });
+const pictures = import.meta.glob<ImageMetadata>('/src/content/album/*/*.{webp,png,jpg,jpeg,avif}', {
   eager: true, import: 'default',
 });
 const natural = new Intl.Collator('en', { numeric: true });

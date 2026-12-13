@@ -1,6 +1,10 @@
 // 界面文案字典（不含文章正文）。构建期（Astro）和浏览器端共用，不能碰 DOM。
-export const LOCALES = ['en', 'zh-CN'];
-export const DEFAULT_LOCALE = 'en';
+import { defaultLocale, detectLanguage } from './content.js';
+import { LOCALES, isLocale } from './config.js';
+
+export { LOCALES, isLocale };
+export const DEFAULT_LOCALE = defaultLocale;
+export const DETECT_LANGUAGE = detectLanguage;
 export const LOCALE_STORAGE_KEY = 'pixel-camp:locale';
 
 export const messages = {
@@ -114,11 +118,7 @@ export const messages = {
   },
 };
 
-export function isLocale(value) {
-  return LOCALES.includes(value);
-}
-
-/** 取文案：缺译时回退到英文，再回退到 key 本身，方便一眼看出漏了哪条。 */
+/** 取文案：缺译时回退到默认语言，再回退到 key 本身，方便一眼看出漏了哪条。 */
 export function t(locale, key, vars = {}) {
   const message = messages[locale]?.[key] ?? messages[DEFAULT_LOCALE][key] ?? key;
   if (typeof message === 'function') return message(vars);

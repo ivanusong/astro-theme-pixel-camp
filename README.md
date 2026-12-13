@@ -28,9 +28,25 @@ npm run dev
 
 From a local checkout, run `bun install && bun run dev` (or the npm equivalent). Posts can be written by hand; the `new` script needs Bun.
 
+## Use the theme as a dependency
+
+For an existing Astro 7.5 site, skip the starter and install a pinned release. Replace `OWNER` with the repository owner.
+
+```sh
+bun add github:OWNER/astro-theme-pixel-camp#v1.0.0
+```
+
+| File | Contents |
+| --- | --- |
+| `astro.config.mjs` | `import pixelCamp from 'astro-theme-pixel-camp'; export default { integrations: [pixelCamp()] };` |
+| `src/content.config.ts` | `export { collections } from 'astro-theme-pixel-camp/content';` |
+| `src/site.config.ts` | `export default { name: 'My Camp', locale: 'en' };` |
+
+The integration provides the home, post and album routes and MDX. Remove conflicting local routes and duplicate MDX integrations. Override only the fields you need. Arrays replace defaults. Add `"new": "pixel-camp-new"` to the scripts in `package.json` for the post commands below. To upgrade, install a newer tag and commit your lockfile.
+
 ## Make it yours
 
-Start with `site` in [src/site.config.ts](src/site.config.ts). Keep the six hotspot keys intact so the scene can open the right panels.
+Start with the default export in [src/site.config.ts](src/site.config.ts). Keep the six hotspot keys intact so the scene can open the right panels.
 
 | Area | Setting | What to change |
 | --- | --- | --- |
@@ -41,11 +57,11 @@ Start with `site` in [src/site.config.ts](src/site.config.ts). Keep the six hots
 | Projects | `hotspots.cases.cases` | Give each card a `title`, `meta` and `body`. Add `href` to make it clickable |
 | Album | `hotspots.easel` | Edit the panel text and replace the artwork in [album](src/content/album/) |
 | Dog | `hotspots.dog` | Set `title` and `body` for the hidden message |
-| Footer | `footer.copyright`, `footer.links` | Set `label` and `href` per link. Optional icons are `github`, `x` and `astro` |
+| Footer | `footer.copyright`, `footer.links` | Set `label` and `href` per link. Optional icons are `github`, `x`, `astro` and `sspai` |
 
 Each hotspot has a hover name (`label`) and hint (`tip`). The four navigation labels also use `tip`. Set `kicker` and `title` for the panel heading. A `links` entry can open a panel with `{ label: 'Read', hotspot: 'tent' }` or a URL with `{ label: 'Email', href: 'mailto:hello@example.com' }`.
 
-Edit the Chinese overrides in `zh` in [src/content.js](src/content.js), or remove individual overrides to reuse the English values. Change the Home label (`nav.home`) and button text in [src/i18n.js](src/i18n.js).
+Set `locale` to `en` or `zh-CN`. Set `detectLanguage: true` to follow the browser on first visit. Add translated fields under `translations` in the same file, e.g. `translations: { en: { hotspots: { tent: { tip: 'Journal' } } } }`. Change the Home label (`nav.home`) and button text in [src/i18n.js](src/i18n.js).
 
 Set `PUBLIC_REPO_URL` and `PUBLIC_X_URL` in a root `.env` file for the default GitHub and X links. Empty URLs hide those links. You can also set URLs directly in `footer.links`.
 

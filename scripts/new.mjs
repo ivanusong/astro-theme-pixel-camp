@@ -1,7 +1,8 @@
+#!/usr/bin/env bun
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
-import { join, relative, resolve } from 'node:path';
+import { join, relative } from 'node:path';
 
-const projectRoot = resolve(import.meta.dir, '..');
+const projectRoot = process.cwd();
 const blogDir = join(projectRoot, 'src/content/blog');
 const display = path => relative(projectRoot, path);
 

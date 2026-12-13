@@ -28,9 +28,25 @@ npm run dev
 
 已有源码时，在仓库根目录执行 `bun install && bun run dev`（npm 同理）。文章可以手写；`new` 脚本需要 Bun。
 
+## 只维护自己的内容
+
+已有 Astro 7.5 项目时，也可以直接安装主题，跳过上面的模板创建步骤。将 `OWNER` 换成仓库所有者。
+
+```sh
+bun add github:OWNER/astro-theme-pixel-camp#v1.0.0
+```
+
+| 文件 | 内容 |
+| --- | --- |
+| `astro.config.mjs` | `import pixelCamp from 'astro-theme-pixel-camp'; export default { integrations: [pixelCamp()] };` |
+| `src/content.config.ts` | `export { collections } from 'astro-theme-pixel-camp/content';` |
+| `src/site.config.ts` | `export default { name: 'My Camp', locale: 'zh-CN' };` |
+
+主题提供首页、日志、相册路由和 MDX，移除与它们冲突的本地页面和重复的 MDX 集成。只写需要覆盖的配置，数组整体替换。将 `"new": "pixel-camp-new"` 加入 `package.json` 的 `scripts` 即可使用下文的新建命令。更新时指定新的版本标签并提交锁文件。
+
 ## 换成自己的内容
 
-先改 [src/site.config.ts](src/site.config.ts) 的 `site`。保留六个场景对象的键名，它们负责把点击操作关联到对应面板。
+在 [src/site.config.ts](src/site.config.ts) 的默认导出中配置站点。保留六个场景对象的键名，它们负责把点击操作关联到对应面板。
 
 | 要改的内容 | 配置位置 | 修改方法 |
 | --- | --- | --- |
@@ -41,11 +57,11 @@ npm run dev
 | 项目 | `hotspots.cases.cases` | 每个项目填写 `title`、`meta`、`body`，加 `href` 让卡片可点击 |
 | 相册 | `hotspots.easel` | 改入口文案，作品放在 [album](src/content/album/) |
 | 小狗 | `hotspots.dog` | 改 `title` 和 `body`，自定义彩蛋 |
-| 页脚 | `footer.copyright` 和 `footer.links` | 每个链接填 `label`、`href`，可选图标 `github`、`x` 或 `astro` |
+| 页脚 | `footer.copyright` 和 `footer.links` | 每个链接填 `label`、`href`，可选图标 `github`、`x`、`astro` 或 `sspai` |
 
 每个对象的 `label` 是悬停名称，`tip` 是提示语，也决定顶部四个板块的导航名。`kicker` 和 `title` 分别控制面板眉题和标题。`links` 支持站内跳转 `{ label: '读日志', hotspot: 'tent' }` 和外链 `{ label: '联系我', href: 'mailto:hello@example.com' }`。
 
-中文界面会用 [src/content.js](src/content.js) 中的 `zh` 覆盖对应字段。请同步修改中文内容，或删除相应覆盖项以沿用英文。首页导航 `nav.home` 和按钮文字在 [src/i18n.js](src/i18n.js)。
+用 `locale` 设置默认语言（`en` 或 `zh-CN`）。`detectLanguage: true` 让初次访问跟随浏览器。同一文件中的 `translations` 可按语言覆盖字段，例如 `translations: { en: { hotspots: { tent: { tip: 'Journal' } } } }`。首页导航 `nav.home` 和按钮文字在 [src/i18n.js](src/i18n.js)。
 
 默认 GitHub 和 X 链接从根目录 `.env` 的 `PUBLIC_REPO_URL`、`PUBLIC_X_URL` 读取，留空会隐藏。也可以直接在 `footer.links` 填写网址。
 

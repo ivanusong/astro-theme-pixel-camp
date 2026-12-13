@@ -44,13 +44,13 @@ src/
   site.config.ts    site name, footer links and the six hotspots
   content/blog/     journal entries
   content/album/    artwork folders
-  content.js        Chinese copy for the 3D objects
   i18n.js           interface strings
   pages/            routes for the camp, journal and album
   world/            the voxel scene
   styles/           journal and album styles
 scripts/new.mjs     post generator
-astro.config.mjs    base path, fonts and MDX
+astro.config.mjs    base path and integration
+integration.mjs     shared routes, fonts and MDX
 ```
 
 The scene modules in `src/world/` are shared by the layouts. Keep them in place when editing the journal. `src/pages/index.astro` renders the camp, `src/pages/posts/[...id].astro` renders each entry, and the album has an index and a detail route. Styles are split the same way: `posts.css` handles the paper journal, `album.css` the gallery, and `focus.css` the focus rings.
@@ -63,7 +63,7 @@ The `cases` array on the backpack hotspot takes three short fields — `title`, 
 
 Footer links are optional. Set `PUBLIC_REPO_URL` and `PUBLIC_X_URL` in your environment if you want them; the GitHub Pages workflow fills the repository URL automatically and reads `DEMO_X_URL` from the repository variables.
 
-English is the default. The language switch remembers each visitor's choice. Chinese copy for the 3D hotspots lives in `src/content.js`, and interface labels live in `src/i18n.js`. Posts and artwork captions stay in the language you write them in; the switch does not translate content.
+English is the default. The language switch remembers each visitor's choice. Hotspot translations live in `src/site.config.ts` under `translations`, and interface labels live in `src/i18n.js`. Posts and artwork captions stay in the language you write them in; the switch does not translate content.
 
 ### Colors and type
 
@@ -77,7 +77,7 @@ The journal is styled by a small set of CSS variables at the top of `src/styles/
 }
 ```
 
-Night mode overrides the same names under `body.is-night`, so a new palette only needs two blocks. The campsite HUD uses Barlow Condensed, bundled under the SIL Open Font License and configured in `astro.config.mjs`; the journal body uses the system sans stack, which keeps long posts fast and familiar.
+Night mode overrides the same names under `body.is-night`, so a new palette only needs two blocks. The campsite HUD uses Barlow Condensed, bundled under the SIL Open Font License and configured in `integration.mjs`; the journal body uses the system sans stack, which keeps long posts fast and familiar.
 
 ## Write a post
 
@@ -143,6 +143,6 @@ The included GitHub Pages workflow reads the base path from Pages, so a fork wor
 - Test the layout at 320 pixels before adding another element to the scene.
 - Leave `draft: true` on anything unfinished; drafts never reach a production build.
 - Do not rename hotspot keys or remove one from the config. The scene will still render, but the matching object loses its card.
-- The language switch only knows English and Chinese. A third locale means extending `LOCALES` in `src/i18n.js` and the copy in `src/content.js`, not just adding a flag.
+- The language switch only knows English and Chinese. A third locale means extending `LOCALES` in `src/config.ts` and the translations in `src/site.config.ts`, not just adding a flag.
 
 When in doubt, change one file and run `bun run dev`. The site is small enough that the result is visible immediately, and that is the best way to learn what each part does.
