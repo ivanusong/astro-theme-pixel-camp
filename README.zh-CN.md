@@ -24,7 +24,7 @@ bun run dev
 适用于 Astro 7.5.1 及以上的 7.x 版本。你可以只维护内容和配置，后续通过更换版本标签升级主题。
 
 ```sh
-bun add github:ivanusong/astro-theme-pixel-camp#v1.0.1
+bun add github:ivanusong/astro-theme-pixel-camp#v1.0.2
 ```
 
 将下表配置合并到已有项目中。主题提供首页、`/posts/`、`/album/`、对应的详情页和 MDX，请移除冲突的页面及重复的 MDX 集成。

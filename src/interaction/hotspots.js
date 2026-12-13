@@ -132,6 +132,12 @@ export function createInteraction({ camera, rig, scene, dom, hotspots, occluders
     rig.setHoverPaused(Boolean(entry));
   }
 
+  function setDragging(next) {
+    if (dragging === next) return;
+    dragging = next;
+    dom.classList.toggle('is-dragging', dragging);
+  }
+
   let domRect = null;
   window.addEventListener('resize', () => {
     domRect = null;
@@ -235,7 +241,7 @@ export function createInteraction({ camera, rig, scene, dom, hotspots, occluders
     pointerInside = true;
 
     if (pointers.size > 1) {
-      dragging = true;
+      setDragging(true);
       setHovered(null);
       return;
     }
@@ -243,7 +249,7 @@ export function createInteraction({ camera, rig, scene, dom, hotspots, occluders
     if (down && event.pointerId === down.id) {
       const threshold = down.type === 'touch' ? 10 : 6;
       if (!dragging && Math.hypot(event.clientX - down.x, event.clientY - down.y) > threshold) {
-        dragging = true;
+        setDragging(true);
         setHovered(null);
         rig.markInteracted();
       }
@@ -265,25 +271,32 @@ export function createInteraction({ camera, rig, scene, dom, hotspots, occluders
     pointerType = event.pointerType;
 
     if (pointers.size > 1) {
-      dragging = true;
+      setDragging(true);
       setHovered(null);
       rig.markInteracted();
       return;
     }
 
     down = { id: event.pointerId, x: event.clientX, y: event.clientY, type: event.pointerType };
-    dragging = false;
+    setDragging(false);
   });
 
   dom.addEventListener('pointerup', (event) => {
     const isDown = down && event.pointerId === down.id;
     pointers.delete(event.pointerId);
-    if (!isDown) return;
+    if (!isDown) {
+      if (pointers.size === 0) setDragging(false);
+      return;
+    }
 
     const wasDragging = dragging;
     down = null;
-    dragging = false;
-    if (wasDragging || pointers.size > 0) return;
+    setDragging(false);
+    if (wasDragging) {
+      if (pointerType !== 'touch' && pointerInside) pointerDirty = true;
+      return;
+    }
+    if (pointers.size > 0) return;
 
     const entry = pickAt(event.clientX, event.clientY);
     if (entry) open(entry.hotspot.id);
@@ -293,7 +306,14 @@ export function createInteraction({ camera, rig, scene, dom, hotspots, occluders
   dom.addEventListener('pointercancel', (event) => {
     pointers.delete(event.pointerId);
     if (down && event.pointerId === down.id) down = null;
-    dragging = false;
+    setDragging(false);
+    setHovered(null);
+  });
+
+  window.addEventListener('blur', () => {
+    pointers.clear();
+    down = null;
+    setDragging(false);
     setHovered(null);
   });
 

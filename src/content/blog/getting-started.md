@@ -27,7 +27,7 @@ Open the address printed in the terminal. You get a copy of the source, includin
 Choose this if you want to keep a small repository and upgrade the theme independently. Use Astro 7.5.1 or a later 7.x version.
 
 ```sh
-bun add github:ivanusong/astro-theme-pixel-camp#v1.0.1
+bun add github:ivanusong/astro-theme-pixel-camp#v1.0.2
 ```
 
 Merge the following into `astro.config.mjs`, keeping your other settings. The integration registers the home page, the journal and album routes, and MDX. Resolve any overlapping routes under `src/pages/` and remove duplicate MDX registrations.

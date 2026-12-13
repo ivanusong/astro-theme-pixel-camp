@@ -24,7 +24,7 @@ bun run dev
 Use Astro 7.5.1 or later in the 7.x series. This keeps your content in your repo and lets you upgrade the theme by changing the tag.
 
 ```sh
-bun add github:ivanusong/astro-theme-pixel-camp#v1.0.1
+bun add github:ivanusong/astro-theme-pixel-camp#v1.0.2
 ```
 
 Merge these settings into your project. The theme provides `/`, `/posts/`, `/album/`, their detail routes and MDX. Remove conflicting pages and duplicate MDX registrations.
