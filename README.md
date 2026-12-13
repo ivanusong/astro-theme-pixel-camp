@@ -57,3 +57,7 @@ bun run preview
 Deploy `dist/` to the root of a static host with directory indexes enabled. No server or storage credentials are required. Set `ASSETS_BASE_URL` only if you serve generated assets from a separate CDN.
 
 Barlow Condensed is bundled under the [SIL Open Font License](src/assets/fonts/OFL.txt).
+
+## License
+
+[MIT](LICENSE). The bundled fonts retain their own license.
