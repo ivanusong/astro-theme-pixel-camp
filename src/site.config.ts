@@ -1,5 +1,5 @@
 import { home } from './lib/base.js';
-import type { SiteConfig, SiteOptions, SiteTranslation } from './config';
+import type { Locale, SiteConfig, SiteOptions, SiteTranslation } from './config';
 
 export const defaults: SiteConfig = {
   name: 'Pixel Camp',
@@ -57,7 +57,7 @@ const chinese: SiteTranslation = {
     },
     tent: { label: '帐篷', tip: '日志', title: '日志' },
     person: {
-      label: '露营者', tip: '关于', title: '营地看守人',
+      label: '露营者', tip: '关于', title: '关于',
       body: ['我喜欢收集沿途的色彩。帐篷里是随手记下的文字，画架上是舍不得忘记的风景。'],
       links: [{ label: '浏览相册', hotspot: 'easel' }],
     },
@@ -73,9 +73,13 @@ const chinese: SiteTranslation = {
   },
 };
 
+export const defaultTranslations: Partial<Record<Locale, SiteTranslation>> = {
+  'zh-CN': chinese,
+};
+
 export default {
   ...defaults,
   locale: 'en',
   detectLanguage: false,
-  translations: { 'zh-CN': chinese },
+  translations: defaultTranslations,
 } satisfies SiteOptions;

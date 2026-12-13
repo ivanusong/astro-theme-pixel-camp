@@ -24,7 +24,7 @@ bun run dev
 Use Astro 7.5.1 or later in the 7.x series. This keeps your content in your repo and lets you upgrade the theme by changing the tag.
 
 ```sh
-bun add github:ivanusong/astro-theme-pixel-camp#v1.0.0
+bun add github:ivanusong/astro-theme-pixel-camp#v1.0.1
 ```
 
 Merge these settings into your project. The theme provides `/`, `/posts/`, `/album/`, their detail routes and MDX. Remove conflicting pages and duplicate MDX registrations.
@@ -53,7 +53,7 @@ Open [src/site.config.ts](src/site.config.ts). In the template, edit `defaults` 
 | Copyright and links | `footer.copyright` and `footer.links` |
 | Interface language and translated copy | `locale` (`en` or `zh-CN`) and `translations` |
 
-Keep the hotspot keys. Change `tip` for navigation and hover text, `title` for panel headings. In dependency mode, set translated hotspot text under `translations` as shown in the [setup guide](https://ivanusong.github.io/astro-theme-pixel-camp/posts/getting-started/#make-the-camp-yours). Posts and captions stay in their original language.
+Keep the hotspot keys. Change `tip` for navigation and hover text, `title` for panel headings. Setting `locale: 'zh-CN'` applies the built-in Chinese hotspot defaults; add `translations` for bilingual switching as shown in the [setup guide](https://ivanusong.github.io/astro-theme-pixel-camp/posts/getting-started/#make-the-camp-yours). Posts and captions stay in their original language.
 
 ## Write, add artwork and publish
 

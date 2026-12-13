@@ -24,7 +24,7 @@ bun run dev
 适用于 Astro 7.5.1 及以上的 7.x 版本。你可以只维护内容和配置，后续通过更换版本标签升级主题。
 
 ```sh
-bun add github:ivanusong/astro-theme-pixel-camp#v1.0.0
+bun add github:ivanusong/astro-theme-pixel-camp#v1.0.1
 ```
 
 将下表配置合并到已有项目中。主题提供首页、`/posts/`、`/album/`、对应的详情页和 MDX，请移除冲突的页面及重复的 MDX 集成。
@@ -53,7 +53,7 @@ bun add github:ivanusong/astro-theme-pixel-camp#v1.0.0
 | 版权和页脚链接 | `footer.copyright`、`footer.links` |
 | 界面语言和翻译 | `locale`（`en` 或 `zh-CN`）、`translations` |
 
-保留场景对象的键名。导航和悬停提示改 `tip`，面板标题改 `title`。**依赖模式下，设为中文后还需填写场景文案**，例如在默认导出中加入 `hotspots: { tent: { tip: '日志', title: '日志' } }`。文章和作品说明保留原文。
+保留场景对象的键名。导航和悬停提示改 `tip`，面板标题改 `title`。设为 `zh-CN` 时场景默认文案会自动切换为中文；如需双语切换，在 `translations` 中补充另一语言文案即可。文章和作品说明保留原文。
 
 ## 写作、相册与发布
 

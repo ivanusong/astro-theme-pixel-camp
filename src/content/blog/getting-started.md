@@ -27,7 +27,7 @@ Open the address printed in the terminal. You get a copy of the source, includin
 Choose this if you want to keep a small repository and upgrade the theme independently. Use Astro 7.5.1 or a later 7.x version.
 
 ```sh
-bun add github:ivanusong/astro-theme-pixel-camp#v1.0.0
+bun add github:ivanusong/astro-theme-pixel-camp#v1.0.1
 ```
 
 Merge the following into `astro.config.mjs`, keeping your other settings. The integration registers the home page, the journal and album routes, and MDX. Resolve any overlapping routes under `src/pages/` and remove duplicate MDX registrations.
@@ -95,7 +95,7 @@ Keep the six keys `campfire`, `tent`, `person`, `cases`, `easel` and `dog`. The 
 
 Objects inherit omitted fields. Arrays replace the entire list, so `cases: []` inside the backpack removes the sample cards. Check both languages for any sample text you want to replace.
 
-The `locale` field sets the interface language. Set `detectLanguage: true` to follow the browser on the first visit. The language switch remembers the visitor’s choice. Supply your own translated hotspot text under `translations`. Posts and captions stay in the language you write them in.
+The `locale` field sets the interface language, and setting `locale: 'zh-CN'` also applies the built-in Chinese hotspot defaults. Set `detectLanguage: true` to follow the browser on the first visit. The language switch remembers the visitor’s choice. Supply your own translated hotspot text under `translations` for bilingual switching. Posts and captions stay in the language you write them in.
 
 ### Clear the sample content
 

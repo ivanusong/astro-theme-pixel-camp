@@ -16,6 +16,8 @@ concurrency:
 
 jobs:
   deploy:
+    # Run automatically only in the theme repo so template users don't hit failed Pages builds on push.
+    if: github.repository == 'ivanusong/astro-theme-pixel-camp' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

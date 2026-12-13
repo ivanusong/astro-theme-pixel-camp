@@ -1,5 +1,5 @@
 import options from 'virtual:pixel-camp/site';
-import { defaults } from './site.config';
+import { defaults, defaultTranslations } from './site.config';
 import { isLocale } from './config';
 
 const { locale, detectLanguage: detect, translations = {}, ...overrides } = options;
@@ -15,7 +15,11 @@ function merge(base, patch) {
   return result;
 }
 
-export const site = merge(defaults, overrides);
+const base = defaultTranslations?.[defaultLocale]
+  ? merge(defaults, defaultTranslations[defaultLocale])
+  : defaults;
+
+export const site = merge(base, overrides);
 const localized = new Map();
 
 export function getSite(locale) {
