@@ -1,5 +1,5 @@
 import { home } from './lib/base.js';
-import type { Locale, SiteConfig, SiteTranslation } from './config';
+import type { DeepPartial, Locale, SiteConfig } from './config';
 
 /** Theme built-in English defaults. User overrides live in src/site.config.ts. */
 export const defaults: SiteConfig = {
@@ -49,7 +49,7 @@ export const defaults: SiteConfig = {
   },
 };
 
-const chinese: SiteTranslation = {
+const chinese: DeepPartial<SiteConfig> = {
   eyebrow: '林间笔记',
   tagline: '旅途随笔、像素草图与小实验',
   description: '逛一逛林间的小营地，翻阅日志，看看画架上的作品。',
@@ -77,6 +77,6 @@ const chinese: SiteTranslation = {
   },
 };
 
-export const defaultTranslations: Partial<Record<Locale, SiteTranslation>> = {
+export const defaultTranslations: Partial<Record<Locale, DeepPartial<SiteConfig>>> = {
   'zh-CN': chinese,
 };

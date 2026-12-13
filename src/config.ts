@@ -120,11 +120,8 @@ export type DeepPartial<T> = T extends readonly unknown[]
     ? { [K in keyof T]?: DeepPartial<T[K]> }
     : T;
 
-export type SiteTranslation = DeepPartial<SiteConfig>;
-
 export type SiteOptions = DeepPartial<LocalizedSiteConfig> & {
   locale?: Locale;
   locales?: Locale[];
   detectLanguage?: boolean;
-  translations?: Partial<Record<Locale, SiteTranslation>>;
 };

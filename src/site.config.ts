@@ -2,7 +2,7 @@ import type { SiteOptions } from './config';
 
 // Single-language by default: set `locale` to 'en' or 'zh-CN' and write your copy once.
 // Built-in UI labels and default hotspot names follow `locale`, and the language toggle stays hidden.
-// To enable bilingual switching, pass inline `{ en: '...', 'zh-CN': '...' }` on any field (or add `translations` / `locales`).
+// To enable bilingual switching, pass inline `{ en: '...', 'zh-CN': '...' }` on any field (or set `locales`).
 export default {
   name: 'Pixel Camp',
   eyebrow: 'A field journal',

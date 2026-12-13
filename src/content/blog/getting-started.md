@@ -85,7 +85,7 @@ Keep the six keys `campfire`, `tent`, `person`, `cases`, `easel` and `dog`. The 
 
 Objects inherit omitted fields from the theme’s built-in defaults for your `locale`. Arrays replace the entire list, so `cases: []` inside the backpack removes the sample cards.
 
-Sites are single-language by default: set `locale: 'en'` or `locale: 'zh-CN'`, write your copy once, and the language switch stays hidden. When you want a bilingual site, write inline `{ en: '...', 'zh-CN': '...' }` objects on any text or list you want translated (or supply `translations` / `locales`)—the language switch appears automatically and remembers the visitor’s choice. Set `detectLanguage: true` to follow the browser on the first visit. Posts and captions stay in the language you write them in.
+Sites are single-language by default: set `locale: 'en'` or `locale: 'zh-CN'`, write your copy once, and the language switch stays hidden. When you want a bilingual site, write inline `{ en: '...', 'zh-CN': '...' }` objects on any text or list you want translated (or set `locales`)—the language switch appears automatically and remembers the visitor’s choice. Set `detectLanguage: true` to follow the browser on the first visit. Posts and captions stay in the language you write them in.
 
 ```ts
 export default {

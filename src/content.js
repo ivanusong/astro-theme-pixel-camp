@@ -6,7 +6,6 @@ const {
   locale,
   locales: configuredLocales,
   detectLanguage: detect,
-  translations = {},
   ...overrides
 } = options ?? {};
 
@@ -37,13 +36,6 @@ const enabledLocales = new Set([defaultLocale]);
 if (Array.isArray(configuredLocales)) {
   for (const item of configuredLocales) {
     if (isLocale(item)) enabledLocales.add(item);
-  }
-}
-if (translations && typeof translations === 'object') {
-  for (const [key, value] of Object.entries(translations)) {
-    if (isLocale(key) && value && typeof value === 'object' && Object.keys(value).length > 0) {
-      enabledLocales.add(key);
-    }
   }
 }
 collectInlineLocales(overrides, enabledLocales);
@@ -97,11 +89,7 @@ function themeBase(targetLocale) {
 }
 
 function buildSite(targetLocale) {
-  const resolvedOverrides = resolveLocalized(overrides, targetLocale, defaultLocale);
-  const extraTranslation = translations?.[targetLocale]
-    ? resolveLocalized(translations[targetLocale], targetLocale, defaultLocale)
-    : undefined;
-  const userPatch = applyHotspotFallbacks(merge(resolvedOverrides, extraTranslation));
+  const userPatch = applyHotspotFallbacks(resolveLocalized(overrides, targetLocale, defaultLocale));
   return merge(themeBase(targetLocale), userPatch);
 }
 

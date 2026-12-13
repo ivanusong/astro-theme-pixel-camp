@@ -51,9 +51,9 @@ npm install github:ivanusong/astro-theme-pixel-camp#v1.0.2
 | 背包里的项目 | `hotspots.cases.cases`，每张卡片填 `title`、`meta`、`body`，可加 `href` |
 | 小狗彩蛋 | `hotspots.dog.body` |
 | 版权和页脚链接 | `footer.copyright`、`footer.links` |
-| 界面语言与可选双语切换 | `locale`（`en` 或 `zh-CN`）、任意字段内联 `{ 'zh-CN': '...', en: '...' }` 或 `translations` |
+| 界面语言与可选双语切换 | `locale`（`en` 或 `zh-CN`）、任意字段内联 `{ 'zh-CN': '...', en: '...' }` 或 `locales` |
 
-保留场景对象的键名。改 `tip` 会同时更新导航、悬停提示和面板标题（如需区分可单独写 `title`）。站点默认单语且不显示语言切换按钮，设 `locale: 'zh-CN'` 即可零翻译上手；需要双语切换时，只需在任意字段使用内联多语对象，或补充 `translations` / `locales`。文章和作品说明保留原文。
+保留场景对象的键名。改 `tip` 会同时更新导航、悬停提示和面板标题（如需区分可单独写 `title`）。站点默认单语且不显示语言切换按钮，设 `locale: 'zh-CN'` 即可零翻译上手；需要双语切换时，只需在任意字段使用内联多语对象或设置 `locales`。文章和作品说明保留原文。
 
 ## 写作、相册与发布
 

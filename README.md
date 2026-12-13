@@ -51,9 +51,9 @@ Open [src/site.config.ts](src/site.config.ts) and edit the default export. Omitt
 | Backpack projects | `hotspots.cases.cases` — each card takes `title`, `meta`, `body` and optional `href` |
 | Dog’s hidden message | `hotspots.dog.body` |
 | Copyright and links | `footer.copyright` and `footer.links` |
-| Interface language and optional bilingual mode | `locale` (`en` or `zh-CN`), inline `{ en: '...', 'zh-CN': '...' }` values, or `translations` |
+| Interface language and optional bilingual mode | `locale` (`en` or `zh-CN`), inline `{ en: '...', 'zh-CN': '...' }` values, or `locales` |
 
-Keep the hotspot keys. Change `tip` to rename a hotspot in navigation, tooltips and its panel heading (or set `title` separately). Sites are single-language by default and hide the language switch; add inline `{ en, 'zh-CN' }` values, `translations`, or `locales` when you want bilingual switching, as shown in the [setup guide](https://ivanusong.github.io/astro-theme-pixel-camp/posts/getting-started/#make-the-camp-yours). Posts and captions stay in their original language.
+Keep the hotspot keys. Change `tip` to rename a hotspot in navigation, tooltips and its panel heading (or set `title` separately). Sites are single-language by default and hide the language switch; add inline `{ en, 'zh-CN' }` values or `locales` when you want bilingual switching, as shown in the [setup guide](https://ivanusong.github.io/astro-theme-pixel-camp/posts/getting-started/#make-the-camp-yours). Posts and captions stay in their original language.
 
 ## Write, add artwork and publish
 
