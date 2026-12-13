@@ -7,8 +7,6 @@ export const messages = {
   'zh-CN': {
     'nav.label': '目录',
     'nav.home': '首页',
-    'nav.journal': '日志',
-    'nav.album': '相册',
 
     'lang.switch': 'Switch to English',
     'actions.menu': '控制选项',
@@ -40,7 +38,6 @@ export const messages = {
     'panel.footTouch': '轻点空白处或按 Esc 关闭',
     'tent.empty': '还没有文章。',
 
-    'journal.title': '日志',
     'journal.count': '{n} 篇 · 由新到旧',
     'journal.empty': '还没有日志。',
     'journal.backHome': '返回首页',
@@ -52,7 +49,6 @@ export const messages = {
     'post.prev': '上一篇 · {date}',
     'post.next': '下一篇 · {date}',
 
-    'album.title': '相册',
     'album.backAlbum': '返回相册',
     'album.close': '关闭作品',
     'album.keyboardHint': '← → 翻阅 · Esc 返回',
@@ -65,8 +61,6 @@ export const messages = {
   en: {
     'nav.label': 'Contents',
     'nav.home': 'Home',
-    'nav.journal': 'Journal',
-    'nav.album': 'Album',
 
     'lang.switch': '切换到中文',
     'actions.menu': 'Controls',
@@ -98,7 +92,6 @@ export const messages = {
     'panel.footTouch': 'Tap outside or press Esc to close',
     'tent.empty': 'No posts yet.',
 
-    'journal.title': 'Journal',
     'journal.count': ({ n }) => `${n} ${n === 1 ? 'post' : 'posts'} · newest first`,
     'journal.empty': 'No entries yet.',
     'journal.backHome': 'Back home',
@@ -110,7 +103,6 @@ export const messages = {
     'post.prev': 'Previous · {date}',
     'post.next': 'Next · {date}',
 
-    'album.title': 'Album',
     'album.backAlbum': 'Back to album',
     'album.close': 'Close artwork',
     'album.keyboardHint': '← → browse · Esc to close',

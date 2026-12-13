@@ -554,9 +554,10 @@ body.is-night .theme-icon {
   box-shadow: 1px 1px 0 var(--shadow);
 }
 
-/* ------------------------------ 底部角标与占位链接 ------------------------------ */
-.footer-meta,
-.footer-links {
+/* ------------------------------ 页脚 ------------------------------ */
+.footer-meta {
+  left: max(24px, env(safe-area-inset-left));
+  white-space: nowrap;
   position: fixed;
   z-index: 15;
   bottom: max(18px, env(safe-area-inset-bottom));
@@ -569,14 +570,11 @@ body.is-night .theme-icon {
   text-shadow: 1px 1px 0 rgba(12, 22, 42, 0.45);
 }
 
-.footer-meta {
-  left: max(24px, env(safe-area-inset-left));
-}
-
 .footer-links {
-  left: max(24px, env(safe-area-inset-left));
-  bottom: calc(max(18px, env(safe-area-inset-bottom)) + 22px);
-  gap: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: 4px;
 }
 
 .footer-sep {
@@ -593,9 +591,6 @@ body.is-night .theme-icon {
   transition:
     color 0.14s ease,
     opacity 0.14s ease;
-}
-
-.footer-link {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -609,21 +604,11 @@ body.is-night .theme-icon {
   filter: drop-shadow(1px 1px 0 rgba(12, 22, 42, 0.45));
 }
 
-.footer-link-icon.astro-icon {
-  height: 14px;
-}
-
 body.is-night .footer-link-icon {
   filter: drop-shadow(1px 1px 0 rgba(8, 6, 14, 0.5));
 }
 
-.footer-link.is-placeholder {
-  opacity: 0.72;
-  cursor: default;
-}
-
-body.is-night .footer-meta,
-body.is-night .footer-links {
+body.is-night .footer-meta {
   color: rgba(247, 232, 210, 0.56);
   text-shadow: 1px 1px 0 rgba(8, 6, 14, 0.5);
 }
@@ -1145,7 +1130,6 @@ body.is-night .footer-links {
     font-size: 9px;
   }
 
-  .footer-links,
   .footer-meta {
     display: none;
   }

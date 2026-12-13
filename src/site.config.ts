@@ -14,6 +14,7 @@ export interface HotspotLink {
 
 export interface HotspotCase {
   title: string;
+  href?: string;
   meta: string;
   body: string;
 }
@@ -35,7 +36,7 @@ export interface SiteConfig {
   description: string;
   footer: {
     copyright: string;
-    links: { label: string; href: string; icon: FooterIcon }[];
+    links: { label: string; href: string; icon?: FooterIcon }[];
   };
   links: Record<SiteLinkKey, string>;
   hotspots: Record<HotspotId, Hotspot>;

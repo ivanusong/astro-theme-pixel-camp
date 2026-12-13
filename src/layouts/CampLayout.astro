@@ -1,5 +1,4 @@
 ---
-import AstroIcon from '../assets/astro.svg';
 import { home } from '../lib/base.js';
 import { formatLogDate, getPosts } from '../lib/posts';
 import { Font } from 'astro:assets';
@@ -31,16 +30,22 @@ const reading = Astro.slots.has('default');
 const pathname = Astro.url.pathname;
 const onJournal = pathname.startsWith(`${home}posts/`);
 const onAlbum = pathname.startsWith(`${home}album/`);
+const footerLinks = site.footer.links.filter(link => link.href);
+const footerIcons = {
+  github: 'M2 1h2v1H2zm6 0h2v1H8zM2 2h8v1H2zM1 3h10v3H1zM2 6h8v1H2zM3 7h6v1H3zM1 8h1v1H1zm3 0h4v3H4zM2 9h2v1H2z',
+  x: 'M1 1h2v1H1zm9 0h1v1h-1zM2 2h2v1H2zm7 0h1v1H9zM3 3h2v1H3zm5 0h1v1H8zM4 4h2v1H4zm3 0h1v1H7zM5 5h2v2H5zM4 7h1v1H4zm2 0h2v1H6zM3 8h1v1H3zm4 0h2v1H7zM2 9h1v1H2zm6 0h2v1H8zM1 10h1v1H1zm8 0h2v1H9z',
+  astro: 'M5 0h2v1h1v2h1v2h1v2h1v2H9V8H7V6H5v2H3v1H1V7h1V5h1V3h1V1h1zM5 3v2h2V3zM4 9h4v1H7v1H6v1H5v-2H4z',
+};
 const navigation = [
   { k: 'nav.home', href: home, current: !reading ? 'page' : undefined,
     icon: 'M5 1h2v2h2v2h2v2H1V5h2V3h2zM2 8h3v3H2zm5 0h3v3H7z' },
-  { k: 'nav.journal', href: site.links.blog, hotspot: 'tent', current: onJournal ? 'location' : undefined,
+  { text: pick((s) => s.hotspots.tent.tip), href: site.links.blog, hotspot: 'tent', current: onJournal ? 'location' : undefined,
     icon: 'M2 1h8v10H2zM4 3v1h4V3zm0 2v1h4V5zm0 2v1h3V7z' },
   { text: pick((s) => s.hotspots.cases.tip), href: `${home}#cases`, hotspot: 'cases',
     icon: 'M4 1h4v2H7V2H5v1H4zM1 4h10v3H1zm0 4h4v1h2V8h4v3H1z' },
-  { k: 'nav.album', href: site.links.album, hotspot: 'easel', current: onAlbum ? 'location' : undefined,
+  { text: pick((s) => s.hotspots.easel.tip), href: site.links.album, hotspot: 'easel', current: onAlbum ? 'location' : undefined,
     icon: 'M1 2h10v9H1zM2 3v5h1V7h1V6h1v1h1v1h1V6h1V5h1v1h1V3z' },
-  { text: pick((s) => s.hotspots.person.title), href: `${home}#person`, hotspot: 'person',
+  { text: pick((s) => s.hotspots.person.tip), href: `${home}#person`, hotspot: 'person',
     icon: 'M4 1h4v1h1v4H3V2h1zM3 7h6v1h1v3H2V8h1z' },
 ];
 ---
@@ -162,28 +167,23 @@ const navigation = [
 
     <footer class="footer-meta" {...i18nAttrs({ label: 'footer.label' })}>
       <span class="footer-copy">{site.footer.copyright}</span>
+      {footerLinks.length > 0 && (
+        <nav class="footer-links" {...i18nAttrs({ label: 'footer.links' })}>
+          {footerLinks.map(({ label, href, icon }) => (
+            <a class="footer-link" href={href} target={/^https?:/i.test(href) ? '_blank' : undefined} rel="noreferrer noopener">
+              {icon && (
+                <svg class="footer-link-icon" viewBox="0 0 12 12" aria-hidden="true" shape-rendering="crispEdges">
+                  <path fill="currentColor" fill-rule="evenodd" d={footerIcons[icon]} />
+                </svg>
+              )}
+              <span class="footer-link-label">{label}</span>
+            </a>
+          ))}
+        </nav>
+      )}
       <span class="footer-sep" aria-hidden="true">·</span>
       <span class="footer-fps" id="fps-counter" {...i18nAttrs({ label: 'footer.fps' })}>-- FPS</span>
     </footer>
-
-    <nav class="footer-links" {...i18nAttrs({ label: 'footer.links' })}>
-      {site.footer.links.filter(link => link.href).map(({ label, href, icon }) => (
-        <a class="footer-link" href={href} target={/^https?:/i.test(href) ? '_blank' : undefined} rel="noreferrer noopener">
-          {icon === 'github' && (
-            <svg class="footer-link-icon" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true" shape-rendering="crispEdges">
-              <path fill="currentColor" d="M2 1h2v1H2zm6 0h2v1H8zM2 2h8v1H2zM1 3h10v3H1zM2 6h8v1H2zM3 7h6v1H3zM1 8h1v1H1zm3 0h4v3H4zM2 9h2v1H2z" />
-            </svg>
-          )}
-          {icon === 'x' && (
-            <svg class="footer-link-icon" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true" shape-rendering="crispEdges">
-              <path fill="currentColor" d="M1 1h2v1H1zm9 0h1v1h-1zM2 2h2v1H2zm7 0h1v1H9zM3 3h2v1H3zm5 0h1v1H8zM4 4h2v1H4zm3 0h1v1H7zM5 5h2v2H5zM4 7h1v1H4zm2 0h2v1H6zM3 8h1v1H3zm4 0h2v1H7zM2 9h1v1H2zm6 0h2v1H8zM1 10h1v1H1zm8 0h2v1H9z" />
-            </svg>
-          )}
-          {icon === 'astro' && <AstroIcon class="footer-link-icon astro-icon" aria-hidden="true" />}
-          <span class="footer-link-label">{label}</span>
-        </a>
-      ))}
-    </nav>
 
     <div class="tooltip" id="tooltip" role="tooltip" aria-hidden="true">
       <span class="tooltip-label"></span>
@@ -245,8 +245,7 @@ const navigation = [
       <style is:inline>
         .scene-loader,
         .top-actions,
-        .footer-meta,
-        .footer-links {
+        .footer-meta {
           display: none;
         }
       </style>

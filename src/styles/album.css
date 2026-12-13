@@ -8,8 +8,7 @@ body.gallery {
 body.gallery .hud,
 body.gallery .site-nav,
 body.gallery .top-actions,
-body.gallery .footer-meta,
-body.gallery .footer-links {
+body.gallery .footer-meta {
   display: none;
 }
 

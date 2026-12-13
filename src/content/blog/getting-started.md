@@ -12,7 +12,7 @@ This guide goes from a fresh checkout to a deployed site, and points out the han
 
 ## What you need
 
-- Node.js, at a version supported by Astro 6.
+- Node.js, at a version supported by Astro 7.5 (Node.js 24 recommended).
 - Bun if you want the optional post script. The site also builds with npm.
 - No database, server or storage credentials.
 

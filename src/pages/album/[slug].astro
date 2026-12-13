@@ -3,8 +3,8 @@ import { home } from '../../lib/base.js';
 import { Image } from 'astro:assets';
 import AlbumImage from '../../components/AlbumImage.astro';
 import T from '../../components/T.astro';
-import { site } from '../../content.js';
-import { LOCALES, i18nAttrs, t } from '../../i18n.js';
+import { getSite, site } from '../../content.js';
+import { LOCALES, i18nAttrs } from '../../i18n.js';
 import AlbumLayout from '../../layouts/AlbumLayout.astro';
 import { getAlbum, padIndex, type AlbumWork } from '../../lib/album';
 
@@ -35,7 +35,7 @@ const isSeries = work.images.length > 1;
 const { Content } = work;
 const title = Object.fromEntries(LOCALES.map((locale) => [
   locale,
-  `${work.title} · ${t(locale, 'album.title')} · ${site.name}`,
+  `${work.title} · ${getSite(locale).hotspots.easel.title} · ${site.name}`,
 ]));
 const description = work.title;
 // 画作按原比例完整入屏：手机上按屏宽，桌面同时受屏高约束。
@@ -57,7 +57,7 @@ const thumbSizes = '(max-width: 760px) 60px, 72px';
 
     <header class="album-gallery-head">
       <div>
-        <p class="album-gallery-kicker">ALBUM · {padIndex(index + 1)} / {padIndex(total)}</p>
+        <p class="album-gallery-kicker">{site.hotspots.easel.kicker} · {padIndex(index + 1)} / {padIndex(total)}</p>
         <p class="album-gallery-hint"><T k="album.keyboardHint" /></p>
       </div>
       <a
