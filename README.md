@@ -2,15 +2,15 @@
 
 English | [简体中文](README.zh-CN.md)
 
-A static Astro 7.5.1 and Three.js starter for a journal, gallery and portfolio. Explore the campsite by day or night, enable ambient sound and switch between English and Chinese. The live demo is linked in the repository’s About section.
+An interactive Three.js campsite for your Astro journal, gallery and portfolio.
 
 | Day | Night |
 | :-: | :-: |
-| ![The campsite in daylight](docs/day.webp) | ![The campsite at night](docs/night.webp) |
+| ![Day](docs/day.webp) | ![Night](docs/night.webp) |
 
 ## Install
 
-Use Node.js 24 for the same setup as CI. Replace `OWNER` with the GitHub repository owner, choose one command below and accept the prompt to install dependencies.
+Use Node.js 24 and replace `OWNER` with the GitHub repository owner.
 
 ```sh
 bun create astro@latest my-camp --template OWNER/astro-theme-pixel-camp
@@ -18,75 +18,38 @@ cd my-camp
 bun run dev
 ```
 
-Or with npm:
+<details>
+<summary>Already using Astro 7.5.1 or later in the 7.x series?</summary>
 
-```sh
-npm create astro@latest my-camp -- --template OWNER/astro-theme-pixel-camp
-cd my-camp
-npm run dev
-```
+Run `bun add github:OWNER/astro-theme-pixel-camp#v1.0.0` instead. The theme provides the home, journal and album routes and MDX. Remove conflicting routes and duplicate MDX integrations.
 
-From a local checkout, run `bun install && bun run dev` (or the npm equivalent). Posts can be written by hand; the `new` script needs Bun.
-
-## Use the theme as a dependency
-
-For an existing Astro 7.5 site, skip the starter and install a pinned release. Replace `OWNER` with the repository owner.
-
-```sh
-bun add github:OWNER/astro-theme-pixel-camp#v1.0.0
-```
-
-| File | Contents |
+| File | Minimal setup |
 | --- | --- |
-| `astro.config.mjs` | `import pixelCamp from 'astro-theme-pixel-camp'; export default { integrations: [pixelCamp()] };` |
+| `astro.config.mjs` | `import camp from 'astro-theme-pixel-camp'; export default { integrations: [camp()] };` |
 | `src/content.config.ts` | `export { collections } from 'astro-theme-pixel-camp/content';` |
 | `src/site.config.ts` | `export default { name: 'My Camp', locale: 'en' };` |
+| `package.json` → `scripts` | `"new": "pixel-camp-new"` |
 
-The integration provides the home, post and album routes and MDX. Remove conflicting local routes and duplicate MDX integrations. Override only the fields you need. Arrays replace defaults. Add `"new": "pixel-camp-new"` to the scripts in `package.json` for the post commands below. To upgrade, install a newer tag and commit your lockfile.
+</details>
 
-## Make it yours
+## Configure
 
-Start with the default export in [src/site.config.ts](src/site.config.ts). Keep the six hotspot keys intact so the scene can open the right panels.
+Edit [src/site.config.ts](src/site.config.ts). Keep the hotspot keys unchanged. Use `tip` for the hover hint and navigation label, and `title` for the panel heading.
 
 | Area | Setting | What to change |
 | --- | --- | --- |
-| Identity | `name`, `eyebrow`, `tagline`, `description` | Site name, text above it, subtitle and page description |
-| Campfire | `hotspots.campfire` | Write one welcome paragraph per `body` entry and add `links` |
-| Journal | `hotspots.tent` | Edit the panel text and replace the posts in [blog](src/content/blog/) |
-| About | `hotspots.person` | Add a bio in `body` and contact details in `links` |
-| Projects | `hotspots.cases.cases` | Give each card a `title`, `meta` and `body`. Add `href` to make it clickable |
-| Album | `hotspots.easel` | Edit the panel text and replace the artwork in [album](src/content/album/) |
-| Dog | `hotspots.dog` | Set `title` and `body` for the hidden message |
-| Footer | `footer.copyright`, `footer.links` | Set `label` and `href` per link. Optional icons are `github`, `x`, `astro` and `sspai` |
+| Site | `name`, `eyebrow`, `tagline`, `description` | Name, text above and below it, page description |
+| Campfire | `hotspots.campfire` | Welcome paragraphs in `body` and shortcuts in `links` |
+| Journal | `hotspots.tent` | Journal labels |
+| About | `hotspots.person` | Bio in `body` and contact links in `links` |
+| Projects | `hotspots.cases.cases` | Cards with `title`, `meta`, `body` and optional `href` |
+| Album | `hotspots.easel` | Gallery labels |
+| Dog | `hotspots.dog` | Hidden message in `body` |
+| Footer | `footer.copyright`, `footer.links` | Copyright and links with `label` and `href` |
+| Language | `locale`, `translations` | Default to `en` or `zh-CN` and override translated fields |
 
-Each hotspot has a hover name (`label`) and hint (`tip`). The four navigation labels also use `tip`. Set `kicker` and `title` for the panel heading. A `links` entry can open a panel with `{ label: 'Read', hotspot: 'tent' }` or a URL with `{ label: 'Email', href: 'mailto:hello@example.com' }`.
+## Use
 
-Set `locale` to `en` or `zh-CN`. Set `detectLanguage: true` to follow the browser on first visit. Add translated fields under `translations` in the same file, e.g. `translations: { en: { hotspots: { tent: { tip: 'Journal' } } } }`. Change the Home label (`nav.home`) and button text in [src/i18n.js](src/i18n.js).
-
-Set `PUBLIC_REPO_URL` and `PUBLIC_X_URL` in a root `.env` file for the default GitHub and X links. Empty URLs hide those links. You can also set URLs directly in `footer.links`.
-
-## Write
-
-```sh
-bun run new "A quiet morning" quiet-morning
-bun run new "Sketches from the trail" trail-sketches --bundle
-```
-
-The first command creates a dated Markdown file; `--bundle` creates a folder with `index.md` for local images. Fill in the frontmatter (`title`, `description`, `pubDate`; optional `updatedDate`, `heroImage`, `draft`) and remove `draft: true` to publish. Drafts appear only in development. A unique `slug` keeps the URL stable. Markdown and MDX both work under `src/content/blog/`.
-
-## Album
-
-Create a folder under `src/content/album/` with WebP, PNG, JPEG or AVIF files. The first filename in natural order is the cover; several files form a series. Filenames become alt text. An optional `index.md` adds a caption plus `title`, `order` and `date`.
-
-## Deploy
-
-```sh
-bun run build
-bun run preview
-```
-
-Upload `dist/` to any static host with directory indexes. `SITE_BASE` sets a subpath; `ASSETS_BASE_URL` serves assets from a CDN. For GitHub Pages, choose **GitHub Actions** in **Settings → Pages** and push to `main`. The workflow sets the repository URL and base path automatically and reads the X link from the `DEMO_X_URL` Actions variable.
-
-## License
-
-[MIT](LICENSE). Barlow Condensed is bundled under the [SIL Open Font License](src/assets/fonts/OFL.txt).
+- **Write** Markdown or MDX in [src/content/blog/](src/content/blog/). Run `bun run new "First post" first-post` for a draft. Add `--bundle` to keep images beside `index.md`. Fill in the description and remove `draft: true` to publish.
+- **Add artwork** in [src/content/album/](src/content/album/). Use one folder per work. The first image by filename is the cover. Add more for a series and an optional `index.md` for the title and caption.
+- **Build** with `bun run build`, preview with `bun run preview`, then publish `dist/`.
