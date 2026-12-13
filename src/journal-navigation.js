@@ -1,3 +1,4 @@
+import { home } from './lib/base.js';
 document.addEventListener('astro:before-preparation', (event) => {
   delete document.body.dataset.journalReturn;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -5,7 +6,7 @@ document.addEventListener('astro:before-preparation', (event) => {
   const gallery = document.querySelector('[data-album-gallery]');
   const leavingAlbum =
     gallery &&
-    (!event.to.pathname.startsWith('/album/') || event.to.pathname === '/album/');
+    (!event.to.pathname.startsWith(`${home}album/`) || event.to.pathname === `${home}album/`);
   if (leavingAlbum) {
     const piece = gallery.querySelector('.album-piece');
     if (document.startViewTransition) {
@@ -48,7 +49,7 @@ document.addEventListener('astro:before-preparation', (event) => {
   }
 
   const book = document.querySelector('.journal');
-  if (!book || event.to.pathname !== '/') return;
+  if (!book || event.to.pathname !== home) return;
 
   if (document.startViewTransition) {
     const stage = book.closest('.journal-stage');
@@ -72,7 +73,7 @@ document.addEventListener('astro:before-swap', (event) => {
   const fromJournal = Boolean(document.querySelector('.journal'));
   const fromGallery = Boolean(document.querySelector('[data-album-gallery]'));
   const next = event.newDocument;
-  if (fromJournal && event.to.pathname === '/' && event.to.hash === '#tent') {
+  if (fromJournal && event.to.pathname === home && event.to.hash === '#tent') {
     // 给恢复的目录单独做入场，避免它在整页快照里已经是完全展开的状态。
     next.body.dataset.journalReturn = document.startViewTransition ? 'snapshot' : 'panel';
   }
@@ -111,7 +112,7 @@ document.addEventListener('keydown', (event) => {
     const backLink = document.querySelector('[data-album-gallery] [data-album-close]') ??
       document.querySelector('[data-journal-back]');
     if (backLink) backLink.click();
-    else if (document.body.classList.contains('reading')) document.querySelector('.site-nav a[href="/"]')?.click();
+    else if (document.body.classList.contains('reading')) document.querySelector(`.site-nav a[href="${home}"]`)?.click();
   }
 });
 

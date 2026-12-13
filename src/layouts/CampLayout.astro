@@ -1,4 +1,5 @@
 ---
+import { home } from '../lib/base.js';
 import { formatLogDate, getPosts } from '../lib/posts';
 import { Font } from 'astro:assets';
 import { ClientRouter } from 'astro:transitions';
@@ -27,18 +28,18 @@ const posts = await getPosts();
 const album = getAlbum();
 const reading = Astro.slots.has('default');
 const pathname = Astro.url.pathname;
-const onJournal = pathname.startsWith('/posts/');
-const onAlbum = pathname.startsWith('/album/');
+const onJournal = pathname.startsWith(`${home}posts/`);
+const onAlbum = pathname.startsWith(`${home}album/`);
 const navigation = [
-  { k: 'nav.home', href: '/', current: !reading ? 'page' : undefined,
+  { k: 'nav.home', href: home, current: !reading ? 'page' : undefined,
     icon: 'M5 1h2v2h2v2h2v2H1V5h2V3h2zM2 8h3v3H2zm5 0h3v3H7z' },
   { k: 'nav.journal', href: site.links.blog, hotspot: 'tent', current: onJournal ? 'location' : undefined,
     icon: 'M2 1h8v10H2zM4 3v1h4V3zm0 2v1h4V5zm0 2v1h3V7z' },
-  { text: pick((s) => s.hotspots.cases.tip), href: '/#cases', hotspot: 'cases',
+  { text: pick((s) => s.hotspots.cases.tip), href: `${home}#cases`, hotspot: 'cases',
     icon: 'M4 1h4v2H7V2H5v1H4zM1 4h10v3H1zm0 4h4v1h2V8h4v3H1z' },
   { k: 'nav.album', href: site.links.album, hotspot: 'easel', current: onAlbum ? 'location' : undefined,
     icon: 'M1 2h10v9H1zM2 3v5h1V7h1V6h1v1h1v1h1V6h1V5h1v1h1V3z' },
-  { text: pick((s) => s.hotspots.person.title), href: '/#person', hotspot: 'person',
+  { text: pick((s) => s.hotspots.person.title), href: `${home}#person`, hotspot: 'person',
     icon: 'M4 1h4v1h1v4H3V2h1zM3 7h6v1h1v3H2V8h1z' },
 ];
 ---
@@ -102,7 +103,7 @@ const navigation = [
     </div>
 
     <header class="hud">
-      <a class="hud-link" href="/" {...i18nAttrs({ label: 'journal.backHome' })}>
+      <a class="hud-link" href={home} {...i18nAttrs({ label: 'journal.backHome' })}>
         <p class="eyebrow">{site.eyebrow}</p>
         <h1>{site.name}</h1>
         <p class="meta">{site.tagline}</p>
@@ -207,7 +208,7 @@ const navigation = [
         <div class="panel-body"></div>
         <div id="easel-previews" hidden>
           {album.map((work) => (
-            <a class:list={['easel-preview', { 'is-wide': work.wide }]} href={`/album/${work.slug}/`}>
+            <a class:list={['easel-preview', { 'is-wide': work.wide }]} href={`${home}album/${work.slug}/`}>
               <AlbumImage image={work.images[0]} sizes={work.wide ? '(max-width: 600px) 90vw, 490px' : '(max-width: 600px) 43vw, 240px'} />
               <span>{work.title}</span>
             </a>
@@ -216,7 +217,7 @@ const navigation = [
         <div id="tent-posts" hidden>
           {posts.length === 0 && <p><T k="tent.empty" /></p>}
           {posts.map(({ id, data }) => (
-            <a class="recent-post" href={`/posts/${id}/`}>
+            <a class="recent-post" href={`${home}posts/${id}/`}>
               <span title={data.title}>{data.title}</span>
               <time datetime={data.pubDate.toISOString()}>{formatLogDate(data.pubDate)}</time>
             </a>
@@ -254,7 +255,7 @@ const navigation = [
         <h1>{site.name}</h1>
         <p>{site.description}</p>
         <p>
-          {posts.map(({ id, data }) => <a class="recent-post" href={`/posts/${id}/`}>{data.title}</a>)}
+          {posts.map(({ id, data }) => <a class="recent-post" href={`${home}posts/${id}/`}>{data.title}</a>)}
         </p>
       </div>
     </noscript>}

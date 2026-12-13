@@ -1,3 +1,4 @@
+import { home } from '../lib/base.js';
 import { navigate } from 'astro:transitions/client';
 import * as THREE from 'three';
 import { createOverlay } from './overlay.js';
@@ -157,7 +158,7 @@ export function createInteraction({ camera, rig, scene, dom, hotspots, occluders
   function syncNavigation() {
     const nav = document.querySelector('.site-nav');
     const hotspot = activeId && nav?.querySelector(`[data-hotspot="${CSS.escape(activeId)}"]`);
-    const next = hotspot || nav?.querySelector('a[href="/"]');
+    const next = hotspot || nav?.querySelector(`a[href="${home}"]`);
     const current = nav?.querySelector('[aria-current]');
     if (!next || current === next) return;
 
@@ -386,7 +387,7 @@ export function createInteraction({ camera, rig, scene, dom, hotspots, occluders
     window.addEventListener('popstate', () => {
       pushed = false;
       // 跨页面返回交给 Astro 完成 swap 后同步。
-      if ((location.pathname === '/') === !document.body.classList.contains('reading')) syncRoute();
+      if ((location.pathname === home) === !document.body.classList.contains('reading')) syncRoute();
     });
     document.addEventListener('astro:after-swap', () => {
       pushed = false;

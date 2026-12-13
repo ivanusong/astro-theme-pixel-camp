@@ -1,10 +1,12 @@
 # Pixel Camp
 
+**Live demo** — Open the website link in the GitHub repository’s About section.
+
 An Astro starter for a journal, gallery and portfolio. Drag the Three.js campsite to explore. Open the tent to read, the easel to browse artwork, or the backpack to see projects. The navigation also links directly to each stop.
 
 ## Installation
 
-Use a Node.js version supported by Astro 6. Once the template is on GitHub, replace `OWNER` with the account or organization that hosts it. Choose one of the following commands and accept the prompt to install dependencies.
+Use a Node.js version supported by Astro 6. Replace `OWNER` with the account or organization that hosts it. Choose one of the following commands and accept the prompt to install dependencies.
 
 ### Bun
 
@@ -76,10 +78,14 @@ bun run build
 bun run preview
 ```
 
-Deploy `dist/` to the root of a static host with directory indexes enabled. No server or storage credentials are required. Set `ASSETS_BASE_URL` only if you serve generated assets from a separate CDN.
+Deploy `dist/` to a static host with directory indexes enabled. No server or storage credentials are required. Set `ASSETS_BASE_URL` only if you serve generated assets from a separate CDN.
 
 Barlow Condensed is bundled under the [SIL Open Font License](src/assets/fonts/OFL.txt).
 
 ## License
 
 [MIT](LICENSE). The bundled fonts retain their own license.
+
+## GitHub Pages
+
+In **Settings → Pages**, select **GitHub Actions** as the source. Run **Deploy demo to GitHub Pages** manually or push to `main`. The workflow reads the base path from Pages, so forks can use a different repository name. For other subdirectory deployments, set `SITE_BASE` to the mount path when building.

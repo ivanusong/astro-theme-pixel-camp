@@ -1,3 +1,4 @@
+import { home } from './lib/base.js';
 export type SiteLinkKey = 'album' | 'blog';
 
 export type HotspotId = 'campfire' | 'tent' | 'person' | 'cases' | 'easel' | 'dog';
@@ -49,7 +50,7 @@ export const site: SiteConfig = {
     copyright: '© Pixel Camp',
     links: [{ label: 'Astro', href: 'https://github.com/withastro/astro', icon: 'github' }],
   },
-  links: { blog: '/#tent', album: '/#easel' },
+  links: { blog: `${home}#tent`, album: `${home}#easel` },
   // Keep these keys in sync with the interactive objects in the scene.
   hotspots: {
     campfire: {
