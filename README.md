@@ -10,12 +10,12 @@ A Three.js campsite for your Astro blog and portfolio. Open the tent to read, th
 
 ## Quick start
 
-Use [Node.js 24](https://nodejs.org/) and [Bun](https://bun.sh/). **Start from the template** to get the scene source and sample content. Accept the prompt to install dependencies.
+Use [Node.js 24](https://nodejs.org/) (works with `npm`, `pnpm`, or [Bun](https://bun.sh/)). **Start from the template** to get the scene source and sample content. Accept the prompt to install dependencies.
 
 ```sh
-bun create astro@latest my-camp --template ivanusong/astro-theme-pixel-camp
+npm create astro@latest my-camp -- --template ivanusong/astro-theme-pixel-camp
 cd my-camp
-bun run dev
+npm run dev
 ```
 
 <details>
@@ -24,7 +24,7 @@ bun run dev
 Use Astro 7.5.1 or later in the 7.x series. This keeps your content in your repo and lets you upgrade the theme by changing the tag.
 
 ```sh
-bun add github:ivanusong/astro-theme-pixel-camp#v1.0.2
+npm install github:ivanusong/astro-theme-pixel-camp#v1.0.2
 ```
 
 Merge these settings into your project. The theme provides `/`, `/posts/`, `/album/`, their detail routes and MDX. Remove conflicting pages and duplicate MDX registrations.
@@ -40,7 +40,7 @@ Merge these settings into your project. The theme provides `/`, `/posts/`, `/alb
 
 ## Make it yours
 
-Open [src/site.config.ts](src/site.config.ts). In the template, edit `defaults` and the `chinese` translation. With the dependency, export only your overrides. Arrays replace the entire list.
+Open [src/site.config.ts](src/site.config.ts) and edit the default export. Omitted fields fall back to the theme’s built-in defaults for your `locale`, and arrays replace the entire list.
 
 | Change | Field |
 | --- | --- |
@@ -51,19 +51,19 @@ Open [src/site.config.ts](src/site.config.ts). In the template, edit `defaults` 
 | Backpack projects | `hotspots.cases.cases` — each card takes `title`, `meta`, `body` and optional `href` |
 | Dog’s hidden message | `hotspots.dog.body` |
 | Copyright and links | `footer.copyright` and `footer.links` |
-| Interface language and translated copy | `locale` (`en` or `zh-CN`) and `translations` |
+| Interface language and optional bilingual mode | `locale` (`en` or `zh-CN`), inline `{ en: '...', 'zh-CN': '...' }` values, or `translations` |
 
-Keep the hotspot keys. Change `tip` for navigation and hover text, `title` for panel headings. Setting `locale: 'zh-CN'` applies the built-in Chinese hotspot defaults; add `translations` for bilingual switching as shown in the [setup guide](https://ivanusong.github.io/astro-theme-pixel-camp/posts/getting-started/#make-the-camp-yours). Posts and captions stay in their original language.
+Keep the hotspot keys. Change `tip` to rename a hotspot in navigation, tooltips and its panel heading (or set `title` separately). Sites are single-language by default and hide the language switch; add inline `{ en, 'zh-CN' }` values, `translations`, or `locales` when you want bilingual switching, as shown in the [setup guide](https://ivanusong.github.io/astro-theme-pixel-camp/posts/getting-started/#make-the-camp-yours). Posts and captions stay in their original language.
 
 ## Write, add artwork and publish
 
 ```sh
-bun run new "First post" first-post
+npm run new -- "First post" first-post
 ```
 
 1. **Write** in [src/content/blog/](src/content/blog/). Add `--bundle` to the command for a folder with `index.md` and local images. Fill in the description and remove `draft: true` to publish.
-2. **Add artwork** in [src/content/album/](src/content/album/). Each folder is one work. The first image in filename order is the cover. Add more for a series and an optional `index.md` for the title and caption.
-3. **Preview** with `bun run build && bun run preview`. Deploy `dist/` to a static host.
+2. **Add artwork** in [src/content/album/](src/content/album/). Each folder is one work. The first image in filename order is the cover. Add more for a series and an optional `index.md` for the title, caption, or `draft: true`.
+3. **Preview** with `npm run build && npm run preview`. Deploy `dist/` to a static host.
 
 Some sample posts use album images. Replace those posts before removing the sample artwork.
 

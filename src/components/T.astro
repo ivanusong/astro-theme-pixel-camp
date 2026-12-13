@@ -1,13 +1,14 @@
 ---
 /**
- * 静态界面文案：每种语言各出一个 <span>，由 <html lang> 配合 CSS 只显示当前语言。
- * 不依赖脚本执行时机，首帧就是对的语言，也不会在换页时闪一下。
+ * 静态界面文案：
+ * - 单语模式或各语言译文相同时，直接输出纯文本；
+ * - 多语模式且文案有差异时，每种启用语言各出一个 <span>，由 <html lang> 配合 CSS 只显示当前语言。
  *
  *   <T k="nav.home" />                         查字典
  *   <T k="post.prev" vars={{ date }} />        带变量
  *   <T text={{ 'zh-CN': '背包', en: 'Pack' }} /> 直接给出各语言文本
  */
-import { LOCALES, t } from '../i18n.js';
+import { ACTIVE_LOCALES, DEFAULT_LOCALE, IS_MULTILINGUAL, t } from '../i18n.js';
 
 interface Props {
   k?: string;
@@ -16,6 +17,12 @@ interface Props {
 }
 
 const { k, vars, text } = Astro.props;
-const entries = LOCALES.map((locale) => [locale, text ? (text[locale] ?? '') : t(locale, k ?? '', vars)]);
+const resolve = (locale: string) => (text ? (text[locale] ?? text[DEFAULT_LOCALE] ?? '') : t(locale, k ?? '', vars));
+const entries = ACTIVE_LOCALES.map((locale) => [locale, resolve(locale)] as const);
+const singleValue = !IS_MULTILINGUAL || entries.every(([, value]) => value === entries[0][1])
+  ? resolve(DEFAULT_LOCALE)
+  : null;
 ---
-{entries.map(([locale, value]) => <span class="i18n" data-locale={locale} lang={locale}>{value}</span>)}
+{singleValue !== null
+  ? singleValue
+  : entries.map(([locale, value]) => <span class="i18n" data-locale={locale} lang={locale}>{value}</span>)}

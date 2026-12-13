@@ -1,5 +1,5 @@
-#!/usr/bin/env bun
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+#!/usr/bin/env node
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const projectRoot = process.cwd();
@@ -16,7 +16,7 @@ const bundle = argv.includes('--bundle');
 const args = argv.filter(arg => arg !== '--bundle');
 
 if (args.includes('--help') || args.includes('-h')) {
-  console.log('Usage: bun run new "Title" slug [--bundle]');
+  console.log('Usage: npm run new -- "Title" slug [--bundle]');
   process.exit(0);
 }
 
@@ -24,7 +24,7 @@ const unknown = args.find(arg => arg.startsWith('-'));
 if (unknown) fail(`Unknown argument: ${unknown}`);
 
 if (args.length !== 2) {
-  fail('Usage: bun run new "Title" slug [--bundle]');
+  fail('Usage: npm run new -- "Title" slug [--bundle]');
 }
 
 const [rawTitle, rawSlug] = args;
@@ -36,13 +36,29 @@ if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
   fail('slug must use lowercase letters, numbers and hyphens, e.g. getting-started');
 }
 
+function extractSlug(frontmatter) {
+  const match = frontmatter.match(/^slug:\s*(.+?)\s*$/m);
+  if (!match) return undefined;
+  let value = match[1];
+  if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
+    value = value.slice(1, -1);
+  } else {
+    value = value.replace(/\s+#.*$/, '').trim();
+  }
+  return value || undefined;
+}
+
 // Entries from different dates can share a URL.
 if (existsSync(blogDir)) {
-  for (const path of new Bun.Glob('**/*.{md,mdx}').scanSync(blogDir)) {
-    const text = await Bun.file(join(blogDir, path)).text();
+  for (const entry of readdirSync(blogDir, { recursive: true })) {
+    const relPath = String(entry).replaceAll('\\', '/');
+    if (!/\.mdx?$/i.test(relPath)) continue;
+    const fullPath = join(blogDir, relPath);
+    if (!statSync(fullPath).isFile()) continue;
+    const text = readFileSync(fullPath, 'utf8');
     const header = text.match(/^---\r?\n([\s\S]*?)^---\s*$/m);
-    const id = (header && Bun.YAML.parse(header[1])?.slug) ?? path.replace(/(\/index)?\.mdx?$/, '');
-    if (id === slug) fail(`Slug already used by: ${path}`);
+    const id = (header && extractSlug(header[1])) ?? relPath.replace(/(\/index)?\.mdx?$/i, '');
+    if (id === slug) fail(`Slug already used by: ${relPath}`);
   }
 }
 

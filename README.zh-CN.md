@@ -10,12 +10,12 @@
 
 ## 快速开始
 
-准备好 [Node.js 24](https://nodejs.org/) 和 [Bun](https://bun.sh/)。**从模板新建**会得到完整场景源码和示例内容。按提示安装依赖即可。
+准备好 [Node.js 24](https://nodejs.org/)（支持 `npm`、`pnpm` 或 [Bun](https://bun.sh/)）。**从模板新建**会得到完整场景源码和示例内容。按提示安装依赖即可。
 
 ```sh
-bun create astro@latest my-camp --template ivanusong/astro-theme-pixel-camp
+npm create astro@latest my-camp -- --template ivanusong/astro-theme-pixel-camp
 cd my-camp
-bun run dev
+npm run dev
 ```
 
 <details>
@@ -24,7 +24,7 @@ bun run dev
 适用于 Astro 7.5.1 及以上的 7.x 版本。你可以只维护内容和配置，后续通过更换版本标签升级主题。
 
 ```sh
-bun add github:ivanusong/astro-theme-pixel-camp#v1.0.2
+npm install github:ivanusong/astro-theme-pixel-camp#v1.0.2
 ```
 
 将下表配置合并到已有项目中。主题提供首页、`/posts/`、`/album/`、对应的详情页和 MDX，请移除冲突的页面及重复的 MDX 集成。
@@ -40,7 +40,7 @@ bun add github:ivanusong/astro-theme-pixel-camp#v1.0.2
 
 ## 配置站点
 
-打开 [src/site.config.ts](src/site.config.ts)。模板用户直接编辑 `defaults` 和中文文案 `chinese`。依赖用户在默认导出里填写要覆盖的字段，数组会整体替换。
+打开 [src/site.config.ts](src/site.config.ts)，直接修改默认导出的字段即可（模板与依赖模式写法一致）。未填写的字段会自动沿用当前 `locale` 的主题内置默认文案，数组会整体替换。
 
 | 要改的地方 | 配置字段 |
 | --- | --- |
@@ -51,19 +51,19 @@ bun add github:ivanusong/astro-theme-pixel-camp#v1.0.2
 | 背包里的项目 | `hotspots.cases.cases`，每张卡片填 `title`、`meta`、`body`，可加 `href` |
 | 小狗彩蛋 | `hotspots.dog.body` |
 | 版权和页脚链接 | `footer.copyright`、`footer.links` |
-| 界面语言和翻译 | `locale`（`en` 或 `zh-CN`）、`translations` |
+| 界面语言与可选双语切换 | `locale`（`en` 或 `zh-CN`）、任意字段内联 `{ 'zh-CN': '...', en: '...' }` 或 `translations` |
 
-保留场景对象的键名。导航和悬停提示改 `tip`，面板标题改 `title`。设为 `zh-CN` 时场景默认文案会自动切换为中文；如需双语切换，在 `translations` 中补充另一语言文案即可。文章和作品说明保留原文。
+保留场景对象的键名。改 `tip` 会同时更新导航、悬停提示和面板标题（如需区分可单独写 `title`）。站点默认单语且不显示语言切换按钮，设 `locale: 'zh-CN'` 即可零翻译上手；需要双语切换时，只需在任意字段使用内联多语对象，或补充 `translations` / `locales`。文章和作品说明保留原文。
 
 ## 写作、相册与发布
 
 ```sh
-bun run new "第一篇日志" first-post
+npm run new -- "第一篇日志" first-post
 ```
 
 1. **写日志**　在 [src/content/blog/](src/content/blog/) 编辑草稿。命令末尾加 `--bundle` 可把 `index.md` 和配图放在同一目录。填好摘要，删除 `draft: true` 即可发布。
-2. **添加作品**　在 [src/content/album/](src/content/album/) 下每组作品建一个目录。按文件名排序，第一张是封面，多张自动组成系列。可用 `index.md` 补充标题和说明。
-3. **预览和发布**　运行 `bun run build && bun run preview`，确认后将 `dist/` 上传到静态托管服务。
+2. **添加作品**　在 [src/content/album/](src/content/album/) 下每组作品建一个目录。按文件名排序，第一张是封面，多张自动组成系列。可用 `index.md` 补充标题、说明或 `draft: true`。
+3. **预览和发布**　运行 `npm run build && npm run preview`，确认后将 `dist/` 上传到静态托管服务。
 
 部分示例文章引用了相册图片。清理时先替换这些文章，再删除示例图片。
 

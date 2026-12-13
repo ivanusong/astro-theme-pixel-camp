@@ -1,8 +1,10 @@
 // 界面文案字典（不含文章正文）。构建期（Astro）和浏览器端共用，不能碰 DOM。
-import { defaultLocale, detectLanguage } from './content.js';
+import { activeLocales, defaultLocale, detectLanguage } from './content.js';
 import { LOCALES, isLocale } from './config.js';
 
 export { LOCALES, isLocale };
+export const ACTIVE_LOCALES = activeLocales;
+export const IS_MULTILINGUAL = activeLocales.length > 1;
 export const DEFAULT_LOCALE = defaultLocale;
 export const DETECT_LANGUAGE = detectLanguage;
 export const LOCALE_STORAGE_KEY = 'pixel-camp:locale';
@@ -41,6 +43,7 @@ export const messages = {
     'panel.foot': 'Esc 关闭',
     'panel.footTouch': '轻点空白处或按 Esc 关闭',
     'tent.empty': '还没有文章。',
+    'draft.label': '草稿',
 
     'journal.count': '{n} 篇 · 由新到旧',
     'journal.empty': '还没有日志。',
@@ -95,6 +98,7 @@ export const messages = {
     'panel.foot': 'Esc to close',
     'panel.footTouch': 'Tap outside or press Esc to close',
     'tent.empty': 'No posts yet.',
+    'draft.label': 'Draft',
 
     'journal.count': ({ n }) => `${n} ${n === 1 ? 'post' : 'posts'} · newest first`,
     'journal.empty': 'No entries yet.',

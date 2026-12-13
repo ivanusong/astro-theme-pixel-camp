@@ -8,16 +8,16 @@ The tent opens a journal, the easel opens a gallery, and the backpack holds proj
 
 ## Choose how to install
 
-Use [Node.js 24](https://nodejs.org/) and [Bun](https://bun.sh/). Pick one of the two paths below. Both produce a static site.
+Use [Node.js 24](https://nodejs.org/) (`npm`, `pnpm`, or [Bun](https://bun.sh/) all work). Pick one of the two paths below. Both produce a static site.
 
 ### Start from the template
 
 Choose this if you want a working example or plan to change the scene. Accept the prompt to install dependencies.
 
 ```sh
-bun create astro@latest my-camp --template ivanusong/astro-theme-pixel-camp
+npm create astro@latest my-camp -- --template ivanusong/astro-theme-pixel-camp
 cd my-camp
-bun run dev
+npm run dev
 ```
 
 Open the address printed in the terminal. You get a copy of the source, including the example posts and album. Future changes to the upstream theme won’t overwrite your edits.
@@ -27,7 +27,7 @@ Open the address printed in the terminal. You get a copy of the source, includin
 Choose this if you want to keep a small repository and upgrade the theme independently. Use Astro 7.5.1 or a later 7.x version.
 
 ```sh
-bun add github:ivanusong/astro-theme-pixel-camp#v1.0.2
+npm install github:ivanusong/astro-theme-pixel-camp#v1.0.2
 ```
 
 Merge the following into `astro.config.mjs`, keeping your other settings. The integration registers the home page, the journal and album routes, and MDX. Resolve any overlapping routes under `src/pages/` and remove duplicate MDX registrations.
@@ -49,11 +49,11 @@ export { collections } from 'astro-theme-pixel-camp/content'
 
 Add `"new": "pixel-camp-new"` to the `scripts` object in `package.json`. Create `src/site.config.ts` with the example below, then add your first post before starting the dev server. An empty blog may produce a collection warning.
 
-To upgrade later, change the GitHub tag in `package.json`, run `bun install` and `bun run build`, then commit the manifest and lockfile together.
+To upgrade later, change the GitHub tag in `package.json`, run `npm install` and `npm run build`, then commit the manifest and lockfile together.
 
 ## Make the camp yours
 
-In the template, edit `defaults` and `chinese` in `src/site.config.ts`. Keep the named `defaults` export. If you installed the dependency, your own `src/site.config.ts` needs only a default export. Here is a complete example for that setup.
+Edit the default export in `src/site.config.ts`. Both the template and dependency setups use the same shape—only write the fields you want to customize. Here is a complete example for a single-language site.
 
 ```ts
 import type { SiteOptions } from 'astro-theme-pixel-camp'
@@ -78,24 +78,31 @@ export default {
       }],
     },
   },
-  translations: {
-    'zh-CN': {
-      hotspots: {
-        tent: { tip: '日志', title: '日志' },
-        cases: { tip: '项目', title: '项目' },
-        easel: { tip: '相册', title: '相册' },
-        person: { tip: '关于', title: '关于作者' },
+} satisfies SiteOptions
+```
+
+Keep the six keys `campfire`, `tent`, `person`, `cases`, `easel` and `dog`. The scene looks up each object by its key. Set `tip` to rename a hotspot across navigation, tooltips and its panel heading (or set `title` separately), and `body` for the paragraphs. A link can point to another hotspot or use `href` for an external address.
+
+Objects inherit omitted fields from the theme’s built-in defaults for your `locale`. Arrays replace the entire list, so `cases: []` inside the backpack removes the sample cards.
+
+Sites are single-language by default: set `locale: 'en'` or `locale: 'zh-CN'`, write your copy once, and the language switch stays hidden. When you want a bilingual site, write inline `{ en: '...', 'zh-CN': '...' }` objects on any text or list you want translated (or supply `translations` / `locales`)—the language switch appears automatically and remembers the visitor’s choice. Set `detectLanguage: true` to follow the browser on the first visit. Posts and captions stay in the language you write them in.
+
+```ts
+export default {
+  name: 'Ridge Notes',
+  tagline: { en: 'Sketches from the trail', 'zh-CN': '山脊上的速写' },
+  locale: 'en',
+  hotspots: {
+    person: {
+      title: { en: 'About the artist', 'zh-CN': '关于作者' },
+      body: {
+        en: ['I draw the places I visit.'],
+        'zh-CN': ['我把走过的地方画下来。'],
       },
     },
   },
 } satisfies SiteOptions
 ```
-
-Keep the six keys `campfire`, `tent`, `person`, `cases`, `easel` and `dog`. The scene looks up each object by its key. Set `tip` for the hover hint and navigation text, `title` for the panel heading and `body` for the paragraphs. A link can point to another hotspot or use `href` for an external address.
-
-Objects inherit omitted fields. Arrays replace the entire list, so `cases: []` inside the backpack removes the sample cards. Check both languages for any sample text you want to replace.
-
-The `locale` field sets the interface language, and setting `locale: 'zh-CN'` also applies the built-in Chinese hotspot defaults. Set `detectLanguage: true` to follow the browser on the first visit. The language switch remembers the visitor’s choice. Supply your own translated hotspot text under `translations` for bilingual switching. Posts and captions stay in the language you write them in.
 
 ### Clear the sample content
 
@@ -104,11 +111,11 @@ If you used the template, replace the examples in `src/content/blog/` before cle
 ## Write a post
 
 ```sh
-bun run new "A quiet morning" quiet-morning
-bun run new "Sketches from the trail" trail-sketches --bundle
+npm run new -- "A quiet morning" quiet-morning
+npm run new -- "Sketches from the trail" trail-sketches --bundle
 ```
 
-The first command creates a dated Markdown file. The second creates a folder with an `index.md`, which is what you want when images should sit next to the text: reference them with a relative path such as `./morning.webp`. The script requires Bun, but you can also write Markdown or MDX directly under `src/content/blog/`; MDX is already wired up if you need a component inside a post.
+The first command creates a dated Markdown file. The second creates a folder with an `index.md`, which is what you want when images should sit next to the text: reference them with a relative path such as `./morning.webp`. You can also write Markdown or MDX directly under `src/content/blog/`; MDX is already wired up if you need a component inside a post.
 
 ```md
 ---
@@ -138,7 +145,7 @@ order: 5
 A path through the last wildflowers of summer.
 ```
 
-Lower `order` numbers appear first; entries without one fall back to newer dates, then to folder name. The album pages generate responsive image widths from the source, so supply a reasonably large original and let the build do the rest.
+Lower `order` numbers appear first; entries without one fall back to newer dates, then to folder name. Like posts, setting `draft: true` in `index.md` hides a work from the production build while showing it with a draft badge in development. The album pages generate responsive image widths from the source, so supply a reasonably large original and let the build do the rest.
 
 ## Night, day and sound
 
@@ -149,10 +156,10 @@ Sound is off until someone turns it on. There are no audio files: wind, fire and
 ## Publish
 
 ```sh
-bun run build
-bun run preview
+npm run build
+npm run preview
 ```
 
-Open the preview URL and check the tent, an article and an album detail page. The preview uses the production build, so draft posts should be absent. Upload the contents of `dist/` to a static host with directory indexes enabled.
+Open the preview URL and check the tent, an article and an album detail page. The preview uses the production build, so draft posts and album works should be absent. Upload the contents of `dist/` to a static host with directory indexes enabled.
 
 If you publish under a subdirectory, use the template’s `SITE_BASE` environment variable or set Astro’s `base` in your own project. See the [Astro deployment guides](https://docs.astro.build/en/guides/deploy/) for host-specific steps.

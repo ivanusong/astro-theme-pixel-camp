@@ -1,4 +1,4 @@
-import { DEFAULT_LOCALE, LOCALE_STORAGE_KEY, isLocale, t } from './i18n.js';
+import { ACTIVE_LOCALES, DEFAULT_LOCALE, IS_MULTILINGUAL, LOCALE_STORAGE_KEY, t } from './i18n.js';
 
 /**
  * 浏览器端语言状态。
@@ -14,9 +14,14 @@ const BINDINGS = {
 const SELECTOR = '[data-i18n-text], [data-i18n-label], [data-i18n-title]';
 const listeners = new Set();
 
+function isActiveLocale(value) {
+  return typeof value === 'string' && ACTIVE_LOCALES.includes(value);
+}
+
 export function getLocale() {
+  if (!IS_MULTILINGUAL) return DEFAULT_LOCALE;
   const { lang } = document.documentElement;
-  return isLocale(lang) ? lang : DEFAULT_LOCALE;
+  return isActiveLocale(lang) ? lang : DEFAULT_LOCALE;
 }
 
 export function translate(key, vars) {
@@ -56,7 +61,7 @@ function localizeDocument(doc, locale) {
 }
 
 export function setLocale(locale) {
-  if (!isLocale(locale) || locale === getLocale()) return;
+  if (!IS_MULTILINGUAL || !isActiveLocale(locale) || locale === getLocale()) return;
   try {
     localStorage.setItem(LOCALE_STORAGE_KEY, locale);
   } catch {
@@ -66,13 +71,17 @@ export function setLocale(locale) {
   for (const listener of listeners) listener(locale);
 }
 
-localizeDocument(document, getLocale());
+if (IS_MULTILINGUAL) {
+  localizeDocument(document, getLocale());
 
-// Apply the visitor’s selection before the new page becomes visible.
-document.addEventListener('astro:before-swap', (event) => {
-  localizeDocument(event.newDocument, getLocale());
-});
+  // Apply the visitor’s selection before the new page becomes visible.
+  document.addEventListener('astro:before-swap', (event) => {
+    localizeDocument(event.newDocument, getLocale());
+  });
 
-document.getElementById('lang-toggle')?.addEventListener('click', () => {
-  setLocale(getLocale() === 'en' ? 'zh-CN' : 'en');
-});
+  document.getElementById('lang-toggle')?.addEventListener('click', () => {
+    const currentIndex = ACTIVE_LOCALES.indexOf(getLocale());
+    const next = ACTIVE_LOCALES[(currentIndex + 1) % ACTIVE_LOCALES.length];
+    setLocale(next);
+  });
+}

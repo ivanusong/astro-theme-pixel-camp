@@ -4,8 +4,8 @@ import { Image } from 'astro:assets';
 import { render, type CollectionEntry } from 'astro:content';
 import PostLayout from '../../layouts/PostLayout.astro';
 import T from '../../components/T.astro';
-import { site } from '../../content.js';
-import { i18nAttrs } from '../../i18n.js';
+import { getSite, site } from '../../content.js';
+import { ACTIVE_LOCALES, i18nAttrs } from '../../i18n.js';
 import { formatLogDate, getPosts } from '../../lib/posts';
 
 export async function getStaticPaths() {
@@ -24,13 +24,18 @@ interface Props {
 }
 
 const { post, older, newer } = Astro.props;
-const { title, description, pubDate: date, heroImage } = post.data;
+const { title, description, pubDate: date, heroImage, draft } = post.data;
 const { Content } = await render(post);
+const pageTitle = Object.fromEntries(ACTIVE_LOCALES.map((locale) => [
+  locale,
+  `${title} · ${getSite(locale).name}`,
+]));
 ---
-<PostLayout title={`${title} · ${site.name}`} description={description}>
+<PostLayout title={pageTitle} description={description}>
   <header class="journal-head">
     <p class="journal-kicker">
       <time datetime={date.toISOString()}>{formatLogDate(date)}</time>
+      {draft && <em class="draft-badge"><T k="draft.label" /></em>}
     </p>
     <h1 id="journal-title">{title}</h1>
     <p class="journal-lede">{description}</p>

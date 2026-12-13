@@ -5,7 +5,7 @@
   "type": "module",
   "version": "1.0.2",
   "scripts": {
-    "new": "bun scripts/new.mjs",
+    "new": "node scripts/new.mjs",
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview"

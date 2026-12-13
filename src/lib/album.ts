@@ -1,6 +1,6 @@
 import type { ImageMetadata, MarkdownInstance } from 'astro';
 
-type WorkNote = MarkdownInstance<{ title?: string; order?: number; date?: string | Date }>;
+type WorkNote = MarkdownInstance<{ title?: string; order?: number; date?: string | Date; draft?: boolean }>;
 const notes = import.meta.glob<WorkNote>('/src/content/album/*/*.md', { eager: true });
 const pictures = import.meta.glob<ImageMetadata>('/src/content/album/*/*.{webp,png,jpg,jpeg,avif}', {
   eager: true, import: 'default',
@@ -32,14 +32,16 @@ export function getAlbum() {
   }
   return [...groups].map(([slug, images]) => {
     const note = notesByFolder.get(slug);
-    const { title, order, date } = note?.frontmatter ?? {};
+    const { title, order, date, draft } = note?.frontmatter ?? {};
     const timestamp = date ? new Date(date).getTime() : 0;
     return {
       slug, images, title: title || slug, Content: note?.Content,
       order: order ?? Infinity, date: Number.isFinite(timestamp) ? timestamp : 0,
       wide: images[0].src.width / images[0].src.height >= 1.5,
+      draft: Boolean(draft),
     };
-  }).sort((a, b) => a.order - b.order || b.date - a.date || natural.compare(a.slug, b.slug));
+  }).filter((work) => import.meta.env.DEV || !work.draft)
+    .sort((a, b) => a.order - b.order || b.date - a.date || natural.compare(a.slug, b.slug));
 }
 
 export type AlbumWork = ReturnType<typeof getAlbum>[number];

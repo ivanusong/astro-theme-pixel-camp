@@ -7,7 +7,7 @@ import { getSite, site } from '../content.js';
 import AlbumImage from '../components/AlbumImage.astro';
 import { getAlbum } from '../lib/album';
 import T from '../components/T.astro';
-import { DEFAULT_LOCALE, DETECT_LANGUAGE, LOCALES, LOCALE_STORAGE_KEY, i18nAttrs } from '../i18n.js';
+import { ACTIVE_LOCALES, DEFAULT_LOCALE, DETECT_LANGUAGE, IS_MULTILINGUAL, LOCALE_STORAGE_KEY, i18nAttrs } from '../i18n.js';
 import '../style.css';
 import '../styles/focus.css';
 interface Props {
@@ -15,22 +15,26 @@ interface Props {
   title?: string | Record<string, string>;
   description?: string;
 }
-const { title: rawTitle = site.name, description = site.description } = Astro.props;
-const titles = Object.fromEntries(LOCALES.map((locale) => [
+/** 同一处文案在各启用语言站点文案里的取值，交给 <T text> 渲染。 */
+const pick = (read) => Object.fromEntries(ACTIVE_LOCALES.map((locale) => [locale, read(getSite(locale))]));
+const { title: rawTitle = pick((s) => s.name), description = site.description } = Astro.props;
+const titles = Object.fromEntries(ACTIVE_LOCALES.map((locale) => [
   locale,
   typeof rawTitle === 'string' ? rawTitle : rawTitle[locale] ?? rawTitle[DEFAULT_LOCALE],
 ]));
 const title = titles[DEFAULT_LOCALE];
-const titleAttrs = Object.fromEntries(LOCALES.map((locale) => [`data-title-${locale.toLowerCase()}`, titles[locale]]));
-/** 同一处文案在各语言站点文案里的取值，交给 <T text> 渲染。 */
-const pick = (read) => Object.fromEntries(LOCALES.map((locale) => [locale, read(getSite(locale))]));
+const titleAttrs = IS_MULTILINGUAL
+  ? Object.fromEntries(ACTIVE_LOCALES.map((locale) => [`data-title-${locale.toLowerCase()}`, titles[locale]]))
+  : {};
 const posts = await getPosts();
 const album = getAlbum();
 const reading = Astro.slots.has('default');
 const pathname = Astro.url.pathname;
 const onJournal = pathname.startsWith(`${home}posts/`);
 const onAlbum = pathname.startsWith(`${home}album/`);
-const footerLinks = site.footer.links.filter(link => link.href);
+const footerLinks = site.footer.links
+  .map((link, index) => ({ ...link, index }))
+  .filter((link) => link.href);
 const footerIcons = {
   github: 'M2 1h2v1H2zm6 0h2v1H8zM2 2h8v1H2zM1 3h10v3H1zM2 6h8v1H2zM3 7h6v1H3zM1 8h1v1H1zm3 0h4v3H4zM2 9h2v1H2z',
   x: 'M1 1h2v1H1zm9 0h1v1h-1zM2 2h2v1H2zm7 0h1v1H9zM3 3h2v1H3zm5 0h1v1H8zM4 4h2v1H4zm3 0h1v1H7zM5 5h2v2H5zM4 7h1v1H4zm2 0h2v1H6zM3 8h1v1H3zm4 0h2v1H7zM2 9h1v1H2zm6 0h2v1H8zM1 10h1v1H1zm8 0h2v1H9z',
@@ -54,17 +58,19 @@ const navigation = [
 <html lang={DEFAULT_LOCALE} transition:animate="none" {...titleAttrs}>
   <head>
     <meta charset="utf-8" />
-    <script is:inline define:vars={{ storageKey: LOCALE_STORAGE_KEY, locales: LOCALES, defaultLocale: DEFAULT_LOCALE, detectLanguage: DETECT_LANGUAGE }}>
-      let saved = null;
-      try { saved = localStorage.getItem(storageKey); } catch {}
-      const language = navigator.language || '';
-      const detected = /^zh\b/i.test(language) ? 'zh-CN' : /^en\b/i.test(language) ? 'en' : defaultLocale;
-      document.documentElement.lang = locales.includes(saved)
-        ? saved
-        : detectLanguage
-          ? detected
-          : defaultLocale;
-    </script>
+    {IS_MULTILINGUAL && (
+      <script is:inline define:vars={{ storageKey: LOCALE_STORAGE_KEY, locales: ACTIVE_LOCALES, defaultLocale: DEFAULT_LOCALE, detectLanguage: DETECT_LANGUAGE }}>
+        let saved = null;
+        try { saved = localStorage.getItem(storageKey); } catch {}
+        const language = navigator.language || '';
+        const detected = /^zh\b/i.test(language) ? 'zh-CN' : /^en\b/i.test(language) ? 'en' : defaultLocale;
+        document.documentElement.lang = locales.includes(saved)
+          ? saved
+          : detectLanguage && locales.includes(detected)
+            ? detected
+            : defaultLocale;
+      </script>
+    )}
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#0a1124" />
     <meta
@@ -115,9 +121,9 @@ const navigation = [
 
     <header class="hud">
       <a class="hud-link" href={home} {...i18nAttrs({ label: 'journal.backHome' })}>
-        <p class="eyebrow">{site.eyebrow}</p>
-        <h1>{site.name}</h1>
-        <p class="meta">{site.tagline}</p>
+        <p class="eyebrow"><T text={pick((s) => s.eyebrow)} /></p>
+        <h1><T text={pick((s) => s.name)} /></h1>
+        <p class="meta"><T text={pick((s) => s.tagline)} /></p>
       </a>
     </header>
 
@@ -136,15 +142,17 @@ const navigation = [
       </button>
 
       <div class="top-actions-menu" id="top-actions-menu">
-        <button
-          class="action-button lang-toggle"
-          id="lang-toggle"
-          type="button"
-          {...i18nAttrs({ label: 'lang.switch', title: 'lang.switch' })}
-        >
-          <span class="lang-icon" aria-hidden="true"></span>
-          <span aria-hidden="true"><T text={{ 'zh-CN': '中文', en: 'English' }} /></span>
-        </button>
+        {IS_MULTILINGUAL && (
+          <button
+            class="action-button lang-toggle"
+            id="lang-toggle"
+            type="button"
+            {...i18nAttrs({ label: 'lang.switch', title: 'lang.switch' })}
+          >
+            <span class="lang-icon" aria-hidden="true"></span>
+            <span aria-hidden="true"><T text={{ 'zh-CN': '中文', en: 'English' }} /></span>
+          </button>
+        )}
 
         <button
           class="action-button audio-toggle"
@@ -171,7 +179,7 @@ const navigation = [
     </div>
 
     <footer class="footer-meta" {...i18nAttrs({ label: 'footer.label' })}>
-      <span class="footer-copy">{site.footer.copyright}</span>
+      <span class="footer-copy"><T text={pick((s) => s.footer.copyright)} /></span>
       {site.footer.icp && (
         <>
           <span class="footer-sep" aria-hidden="true">·</span>
@@ -180,7 +188,7 @@ const navigation = [
             href={site.footer.icp.href}
             target="_blank"
             rel="noreferrer noopener"
-          >{site.footer.icp.text}</a>
+          ><T text={pick((s) => s.footer.icp?.text ?? '')} /></a>
         </>
       )}
       <span class="footer-sep" aria-hidden="true">·</span>
@@ -189,14 +197,14 @@ const navigation = [
 
     {footerLinks.length > 0 && (
       <nav class="footer-links" {...i18nAttrs({ label: 'footer.links' })}>
-        {footerLinks.map(({ label, href, icon }) => (
+        {footerLinks.map(({ label, href, icon, index }) => (
           <a class="footer-link" href={href} target={/^https?:/i.test(href) ? '_blank' : undefined} rel="noreferrer noopener">
             {icon && (
               <svg class="footer-link-icon" viewBox="0 0 12 12" aria-hidden="true" shape-rendering="crispEdges">
                 <path fill="currentColor" fill-rule="evenodd" d={footerIcons[icon]} />
               </svg>
             )}
-            <span class="footer-link-label">{label}</span>
+            <span class="footer-link-label"><T text={pick((s) => s.footer.links[index]?.label ?? label)} /></span>
           </a>
         ))}
       </nav>
@@ -227,7 +235,10 @@ const navigation = [
           {album.map((work) => (
             <a class:list={['easel-preview', { 'is-wide': work.wide }]} href={`${home}album/${work.slug}/`}>
               <AlbumImage image={work.images[0]} sizes={work.wide ? '(max-width: 600px) 90vw, 490px' : '(max-width: 600px) 43vw, 240px'} />
-              <span>{work.title}{work.images.length > 1 && <> · <T k="album.series" vars={{ n: work.images.length }} /></>}</span>
+              <span class="easel-preview-caption">
+                <span>{work.title}{work.images.length > 1 && <> · <T k="album.series" vars={{ n: work.images.length }} /></>}</span>
+                {work.draft && <em class="draft-badge"><T k="draft.label" /></em>}
+              </span>
             </a>
           ))}
         </div>
@@ -236,6 +247,7 @@ const navigation = [
           {posts.map(({ id, data }) => (
             <a class="recent-post" href={`${home}posts/${id}/`}>
               <span title={data.title}>{data.title}</span>
+              {data.draft && <em class="draft-badge"><T k="draft.label" /></em>}
               <time datetime={data.pubDate.toISOString()}>{formatLogDate(data.pubDate)}</time>
             </a>
           ))}

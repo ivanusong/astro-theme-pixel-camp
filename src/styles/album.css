@@ -317,6 +317,14 @@ body.gallery.reading #app::after {
   background: var(--g-ember);
 }
 
+.album-piece-meta .draft-badge {
+  border-color: color-mix(in srgb, var(--g-accent) 45%, transparent);
+  background: color-mix(in srgb, var(--g-accent) 14%, transparent);
+  color: var(--g-accent);
+  font-family: var(--g-mono);
+  letter-spacing: 0.1em;
+}
+
 .album-piece-title {
   margin: 0.55rem 0;
   color: var(--g-ink);

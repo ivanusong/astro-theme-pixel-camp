@@ -241,6 +241,14 @@ body.is-night .post-paper {
   color: var(--j-ink-soft);
 }
 
+.journal-kicker .draft-badge {
+  border-color: color-mix(in srgb, var(--j-ember) 45%, transparent);
+  background: color-mix(in srgb, var(--j-ember) 11%, transparent);
+  color: var(--j-ember);
+  font-family: var(--j-mono);
+  letter-spacing: 0.1em;
+}
+
 .journal-head h1 {
   margin: 0 0 0.75rem;
   margin-inline-start: -3px;
