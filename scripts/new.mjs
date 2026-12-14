@@ -11,29 +11,123 @@ function fail(message) {
   process.exit(1);
 }
 
+const USAGE = 'Usage: npm run new -- "Title" [slug] [--bundle]';
+const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+function loadEnvFiles() {
+  for (const name of ['.env.local', '.env']) {
+    const envPath = join(projectRoot, name);
+    if (!existsSync(envPath)) continue;
+    if (typeof process.loadEnvFile === 'function') {
+      try {
+        process.loadEnvFile(envPath);
+      } catch {}
+    }
+  }
+}
+
+function normalizeSlug(input) {
+  return input
+    .replace(/<think>[\s\S]*?<\/think>/gi, '')
+    .trim()
+    .split(/\r?\n/)
+    .map(line => line.trim())
+    .filter(Boolean)
+    .pop()
+    ?.replace(/^["'`]+|["'`]+$/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '') ?? '';
+}
+
+async function generateSlugWithLlm(title) {
+  const apiKey = process.env.PIXEL_CAMP_LLM_API_KEY || process.env.OPENAI_API_KEY;
+  const customBaseUrl = process.env.PIXEL_CAMP_LLM_BASE_URL;
+  const baseUrl = (customBaseUrl || process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1').replace(/\/+$/, '');
+  const model = process.env.PIXEL_CAMP_LLM_MODEL || process.env.OPENAI_MODEL || 'gpt-4o-mini';
+
+  if (!apiKey && !customBaseUrl) return null;
+
+  const endpoint = baseUrl.endsWith('/chat/completions') ? baseUrl : `${baseUrl}/chat/completions`;
+  const headers = { 'Content-Type': 'application/json' };
+  if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
+
+  let res;
+  try {
+    res = await fetch(endpoint, {
+      method: 'POST',
+      headers,
+      signal: AbortSignal.timeout(15_000),
+      body: JSON.stringify({
+        model,
+        temperature: 0.2,
+        messages: [
+          {
+            role: 'system',
+            content:
+              'Convert the given blog post title into a concise English URL slug. Translate to English if needed. Output ONLY the slug using lowercase letters, numbers, and hyphens (2-5 words, e.g. getting-started-astro). No quotes, no explanation.',
+          },
+          { role: 'user', content: title },
+        ],
+      }),
+    });
+  } catch (error) {
+    fail(`Failed to request LLM (${endpoint}): ${error.message}`);
+  }
+
+  if (!res.ok) {
+    const body = (await res.text().catch(() => '')).slice(0, 200);
+    fail(`LLM request failed (${res.status}): ${body || res.statusText}`);
+  }
+
+  const data = await res.json();
+  const raw = data?.choices?.[0]?.message?.content;
+  const slug = typeof raw === 'string' ? normalizeSlug(raw) : '';
+  if (!SLUG_RE.test(slug)) {
+    fail(`LLM returned an invalid slug: ${JSON.stringify(raw ?? '')}`);
+  }
+  return slug;
+}
+
 const argv = process.argv.slice(2);
 const bundle = argv.includes('--bundle');
 const args = argv.filter(arg => arg !== '--bundle');
 
 if (args.includes('--help') || args.includes('-h')) {
-  console.log('Usage: npm run new -- "Title" slug [--bundle]');
+  console.log(USAGE);
   process.exit(0);
 }
 
 const unknown = args.find(arg => arg.startsWith('-'));
 if (unknown) fail(`Unknown argument: ${unknown}`);
 
-if (args.length !== 2) {
-  fail('Usage: npm run new -- "Title" slug [--bundle]');
+if (args.length < 1 || args.length > 2) {
+  fail(USAGE);
 }
 
 const [rawTitle, rawSlug] = args;
 const title = rawTitle.trim();
-const slug = rawSlug.trim().toLowerCase();
-
 if (!title) fail('Title cannot be empty');
-if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
-  fail('slug must use lowercase letters, numbers and hyphens, e.g. getting-started');
+
+let slug;
+if (rawSlug !== undefined) {
+  slug = rawSlug.trim().toLowerCase();
+  if (!SLUG_RE.test(slug)) {
+    fail('slug must use lowercase letters, numbers and hyphens, e.g. getting-started');
+  }
+} else {
+  loadEnvFiles();
+  const llmSlug = await generateSlugWithLlm(title);
+  if (llmSlug) {
+    slug = llmSlug;
+    console.log(`Generated slug: ${slug}`);
+  } else if (/^[\x20-\x7E]+$/.test(title) && SLUG_RE.test(normalizeSlug(title))) {
+    slug = normalizeSlug(title);
+  } else {
+    fail(
+      'Slug is required unless an LLM is configured (set PIXEL_CAMP_LLM_API_KEY or OPENAI_API_KEY, optionally *_BASE_URL and *_MODEL).'
+    );
+  }
 }
 
 function extractSlug(frontmatter) {

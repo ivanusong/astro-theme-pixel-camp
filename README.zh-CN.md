@@ -63,7 +63,7 @@ npm install github:ivanusong/astro-theme-pixel-camp#v1.0.2
 npm run new -- "第一篇日志" first-post
 ```
 
-1. **写日志**　在 [src/content/blog/](src/content/blog/) 编辑草稿。命令末尾加 `--bundle` 可把 `index.md` 和配图放在同一目录。填好摘要，删除 `draft: true` 即可发布。
+1. **写日志**　在 [src/content/blog/](src/content/blog/) 编辑草稿。命令末尾加 `--bundle` 可把 `index.md` 和配图放在同一目录。省略 `slug` 时可自动生成（配置 `PIXEL_CAMP_LLM_API_KEY` 或 `OPENAI_API_KEY`，以及可选的 `*_BASE_URL`、`*_MODEL`，即可通过 OpenAI 兼容接口将中文标题翻译并提炼为英文 slug）。填好摘要，删除 `draft: true` 即可发布。
 2. **添加作品**　在 [src/content/album/](src/content/album/) 下每组作品建一个目录。按文件名排序，第一张是封面，多张自动组成系列。可用 `index.md` 补充标题、说明或 `draft: true`。
 3. **预览和发布**　运行 `npm run build && npm run preview`，确认后将 `dist/` 上传到静态托管服务。
 
