@@ -3,3 +3,6 @@ dist/
 .astro/
 .env*
 .DS_Store
+
+# showcase 生成器的中间产物
+showcase/.cache/
