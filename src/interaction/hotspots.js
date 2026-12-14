@@ -116,6 +116,7 @@ export function createInteraction({ camera, rig, scene, dom, hotspots, occluders
   let hovered = null;
   let activeId = null;
   let pushed = false;
+  let pendingHomeReset = false;
   let pointerInside = false;
   let pointerDirty = false;
   let pointerPos = { x: 0, y: 0 };
@@ -196,13 +197,13 @@ export function createInteraction({ camera, rig, scene, dom, hotspots, occluders
     console.info(JSON.stringify({ event: 'hotspot_open', id, ts: new Date().toISOString() }));
   }
 
-  function close({ fromHistory = false } = {}) {
+  function close({ fromHistory = false, resetCamera = true } = {}) {
     if (!activeId) return;
     const id = activeId;
     activeId = null;
     syncNavigation();
     overlay.hide();
-    rig.resetView();
+    if (resetCamera) rig.resetView();
     audio?.playFocus('out');
     if (!fromHistory) history.replaceState(history.state, '', location.pathname + location.search);
     pushed = false;
@@ -217,11 +218,28 @@ export function createInteraction({ camera, rig, scene, dom, hotspots, occluders
 
   overlay.setHandlers({ onClose: requestClose, onNavigate: open });
 
-  // 首页内的目录点击复用热点开窗逻辑。跨页链接由 Astro 导航，落地后按 hash 打开。
+  // 首页内的目录点击复用热点开窗逻辑；左上角标题与底栏首页按钮统一复位到初始默认视角。
   document.addEventListener('click', (event) => {
-    if (document.body.classList.contains('reading') || event.defaultPrevented) return;
+    if (event.defaultPrevented) return;
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-    const link = event.target instanceof Element ? event.target.closest('.site-nav a[data-hotspot]') : null;
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target) return;
+
+    const homeLink = target.closest('a[data-home-reset]');
+    if (homeLink) {
+      if (document.body.classList.contains('reading')) {
+        // 跨页返回首页：交由 Astro 保留转场动画，落地后把机位重置为默认视角。
+        pendingHomeReset = true;
+        return;
+      }
+      event.preventDefault();
+      if (activeId) close({ resetCamera: false });
+      rig.resetToDefault();
+      return;
+    }
+
+    if (document.body.classList.contains('reading')) return;
+    const link = target.closest('.site-nav a[data-hotspot]');
     const id = link?.dataset.hotspot;
     if (!entriesById.has(id)) return;
     event.preventDefault();
@@ -376,6 +394,9 @@ export function createInteraction({ camera, rig, scene, dom, hotspots, occluders
   }
 
   function syncRoute() {
+    const shouldResetHome = pendingHomeReset;
+    pendingHomeReset = false;
+
     const showMarkers = !document.body.classList.contains('reading-journal');
     for (const entry of entries) {
       entry.marker.visible = showMarkers;
@@ -395,6 +416,9 @@ export function createInteraction({ camera, rig, scene, dom, hotspots, occluders
         syncNavigation();
         if (!overlay.isOpen()) overlay.show(id, { resume: true });
       }
+    } else if (shouldResetHome) {
+      close({ fromHistory: true, resetCamera: false });
+      rig.resetToDefault({ instant: true });
     } else {
       close({ fromHistory: true });
       rig.setPanelOpen(false);

@@ -42,7 +42,7 @@ const footerIcons = {
   sspai: 'M2 2h9v1H2zM1 3h10v1H1zM3 4h2v4H3zm4 0h2v5H7zM2 8h2v2H2zm7 1h1v1H9z',
 };
 const navigation = [
-  { k: 'nav.home', href: home, current: !reading ? 'page' : undefined,
+  { k: 'nav.home', href: home, homeReset: true, current: !reading ? 'page' : undefined,
     icon: 'M5 1h2v2h2v2h2v2H1V5h2V3h2zM2 8h3v3H2zm5 0h3v3H7z' },
   { text: pick((s) => s.hotspots.tent.tip), href: site.links.blog, hotspot: 'tent', current: onJournal ? 'location' : undefined,
     icon: 'M2 1h8v10H2zM4 3v1h4V3zm0 2v1h4V5zm0 2v1h3V7z' },
@@ -120,7 +120,7 @@ const navigation = [
     </div>
 
     <header class="hud">
-      <a class="hud-link" href={home} {...i18nAttrs({ label: 'journal.backHome' })}>
+      <a class="hud-link" href={home} data-home-reset {...i18nAttrs({ label: 'journal.backHome' })}>
         <p class="eyebrow"><T text={pick((s) => s.eyebrow)} /></p>
         <h1><T text={pick((s) => s.name)} /></h1>
         <p class="meta"><T text={pick((s) => s.tagline)} /></p>
@@ -260,8 +260,8 @@ const navigation = [
 
     </div>
     <nav class="site-nav" {...i18nAttrs({ label: 'nav.label' })}>
-      {navigation.map(({ k, text, href, hotspot, current, icon }) => (
-        <a href={href} data-hotspot={hotspot} aria-current={current}>
+      {navigation.map(({ k, text, href, hotspot, homeReset, current, icon }) => (
+        <a href={href} data-hotspot={hotspot} data-home-reset={homeReset ? '' : undefined} aria-current={current}>
           <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" shape-rendering="crispEdges">
             <path fill="currentColor" fill-rule="evenodd" d={icon} />
           </svg>

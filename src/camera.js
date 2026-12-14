@@ -87,7 +87,7 @@ export function createCameraRig(renderer) {
   }
 
   function updateAutoRotate() {
-    controls.autoRotate = !reduceMotion && !userInteracted && !hoverPaused && !panelOpen;
+    controls.autoRotate = !reduceMotion && !userInteracted && !hoverPaused && !panelOpen && !focusTween;
   }
 
   /** 没有激活物件时，把观察目标强制拉回营地中心，同时保留用户当前的方向和距离。 */
@@ -141,6 +141,7 @@ export function createCameraRig(renderer) {
       if (focusTween.t >= 1) {
         if (focusTween.kind === 'reset') saved = null;
         focusTween = null;
+        updateAutoRotate();
       }
     } else if (focusTarget.distanceToSquared(desiredFocusTarget) > 1e-6) {
       focusTarget.lerp(desiredFocusTarget, 1 - Math.exp(-dt * 10));
@@ -232,7 +233,7 @@ export function createCameraRig(renderer) {
     desiredFocusTarget.copy(TARGET);
     focusTween = {
       kind: 'reset',
-      fromPos: camera.position.clone(),
+      fromPos: camera.position.clone().sub(parallaxOffset),
       toPos: saved.position.clone(),
       fromTarget: controls.target.clone(),
       toTarget: saved.target.clone(),
@@ -241,6 +242,53 @@ export function createCameraRig(renderer) {
       t: 0,
       duration: reduceMotion ? 0.001 : 0.62,
     };
+    updateAutoRotate();
+  }
+
+  /** 回到初始默认视角（默认方位与距离），并恢复未交互时的缓慢自转。 */
+  function resetToDefault({ instant = false } = {}) {
+    introActive = false;
+    intro = 1;
+    panelOpen = false;
+    userInteracted = false;
+    saved = null;
+    desiredFocusTarget.copy(TARGET);
+
+    const toPos = TARGET.clone().addScaledVector(VIEW_DIR, baseDistance);
+
+    if (instant || reduceMotion) {
+      focusTween = null;
+      parallaxOffset.set(0, 0, 0);
+      desiredParallax.set(0, 0, 0);
+      focusTarget.copy(TARGET);
+      placeCamera(baseDistance);
+      controls.update();
+      updateAutoRotate();
+      return;
+    }
+
+    const currentPos = camera.position.clone().sub(parallaxOffset);
+    if (
+      currentPos.distanceToSquared(toPos) < 1e-4 &&
+      controls.target.distanceToSquared(TARGET) < 1e-4
+    ) {
+      focusTween = null;
+      updateAutoRotate();
+      return;
+    }
+
+    focusTween = {
+      kind: 'reset',
+      fromPos: currentPos,
+      toPos,
+      fromTarget: controls.target.clone(),
+      toTarget: TARGET.clone(),
+      fromFocus: focusTarget.clone(),
+      toFocus: TARGET.clone(),
+      t: 0,
+      duration: 0.72,
+    };
+    updateAutoRotate();
   }
 
   function markInteracted() {
@@ -285,6 +333,7 @@ export function createCameraRig(renderer) {
     update,
     focusOn,
     resetView,
+    resetToDefault,
     markInteracted,
     setHoverPaused,
     setPanelOpen,
