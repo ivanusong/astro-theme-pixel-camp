@@ -50,7 +50,7 @@ Open [src/site.config.ts](src/site.config.ts) and edit the default export. Omitt
 | Campfire welcome and shortcuts | `hotspots.campfire.body` and `links` |
 | Tent and easel | `hotspots.tent` and `hotspots.easel` |
 | About and contact links | `hotspots.person.body` and `links` |
-| Backpack projects | `hotspots.cases.cases` — each card takes `title`, `meta`, `body` and optional `href` |
+| Backpack projects | Top-level `projects` list. Only `title` is required. Add `href` and `description` as needed. |
 | Dog’s hidden message | `hotspots.dog.body` |
 | Copyright and links | `footer.copyright` and `footer.links` |
 | Interface language and optional bilingual mode | `locale` (`en` or `zh-CN`), inline `{ en: '...', 'zh-CN': '...' }` values, or `locales` |

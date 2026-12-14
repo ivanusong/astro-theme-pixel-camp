@@ -16,7 +16,7 @@ export function createOverlay(getSite) {
   const tentPosts = document.getElementById('tent-posts');
   const panelContent = panel.querySelector('.panel-content');
   const body = panel.querySelector('.panel-body');
-  const casesHost = panel.querySelector('.panel-cases');
+  const projectsHost = panel.querySelector('.panel-projects');
   const links = panel.querySelector('.panel-links');
   const closeButton = panel.querySelector('.panel-close');
   const foot = panel.querySelector('.panel-foot');
@@ -70,41 +70,36 @@ export function createOverlay(getSite) {
     }
   }
 
-  function renderCases(content) {
-    casesHost.replaceChildren();
-    const items = content.cases || [];
-    casesHost.hidden = items.length === 0;
+  function renderProjects(projects) {
+    projectsHost.replaceChildren();
+    projectsHost.hidden = projects.length === 0;
 
-    for (const item of items) {
-      const href = item.href || (item.hrefKey ? getSite().links[item.hrefKey] : '');
-      const el = document.createElement(href ? 'a' : 'article');
-      el.className = 'case-card';
+    for (const { title, href, description } of projects) {
+      const item = document.createElement('li');
+      const row = document.createElement(href ? 'a' : 'div');
+      row.className = 'project-row';
       if (href) {
-        el.href = href;
-        el.classList.add('is-external');
-        el.target = '_blank';
-        el.rel = 'noreferrer noopener';
+        row.href = href;
+        row.target = '_blank';
+        row.rel = 'noreferrer noopener';
       }
 
-      const meta = document.createElement('p');
-      meta.className = 'case-meta';
-      meta.textContent = item.meta || '';
-
-      const caseTitle = document.createElement('h3');
-      caseTitle.className = 'case-title';
-      caseTitle.textContent = item.title || '';
-
-      const caseBody = document.createElement('p');
-      caseBody.className = 'case-body';
-      caseBody.textContent = item.body || '';
-
-      el.append(meta, caseTitle, caseBody);
-      casesHost.appendChild(el);
+      const heading = document.createElement('h3');
+      heading.textContent = title;
+      row.append(heading);
+      if (description) {
+        const text = document.createElement('p');
+        text.textContent = description;
+        row.append(text);
+      }
+      item.append(row);
+      projectsHost.append(item);
     }
   }
 
   function render(id) {
-    const content = getSite().hotspots[id];
+    const site = getSite();
+    const content = site.hotspots[id];
     if (!content) return false;
 
     kicker.textContent = content.kicker || '';
@@ -119,7 +114,7 @@ export function createOverlay(getSite) {
     previews.hidden = id !== 'easel';
     tentPosts.hidden = id !== 'tent';
     renderLinks(content);
-    renderCases(content);
+    renderProjects(id === 'cases' ? site.projects : []);
     localize(foot, 'text', isMobile() ? 'panel.footTouch' : 'panel.foot');
     return true;
   }

@@ -63,19 +63,15 @@ export default {
   tagline: 'Sketches from the trail',
   locale: 'en',
   footer: { copyright: '© Ridge Notes', links: [] },
+  projects: [
+    { title: 'Trail map', href: 'https://example.com/map' },
+    { title: 'Sketchbook', description: 'Drawings from the ridge.' },
+  ],
   hotspots: {
     person: {
       title: 'About the artist',
       body: ['I draw the places I visit.'],
       links: [{ label: 'See my sketches', hotspot: 'easel' }],
-    },
-    cases: {
-      cases: [{
-        title: 'Trail map',
-        meta: 'Illustration',
-        body: 'A hand-drawn map of the ridge.',
-        href: 'https://example.com/map',
-      }],
     },
   },
 } satisfies SiteOptions
@@ -83,7 +79,7 @@ export default {
 
 Keep the six keys `campfire`, `tent`, `person`, `cases`, `easel` and `dog`. The scene looks up each object by its key. Set `tip` to rename a hotspot across navigation, tooltips and its panel heading (or set `title` separately), and `body` for the paragraphs. A link can point to another hotspot or use `href` for an external address.
 
-Objects inherit omitted fields from the theme’s built-in defaults for your `locale`. Arrays replace the entire list, so `cases: []` inside the backpack removes the sample cards.
+Objects inherit omitted fields from the theme’s built-in defaults for your `locale`. Each backpack project needs only a `title`. Add `href` to make the row clickable or `description` to show a note below the title. Set `projects: []` to clear the list.
 
 Sites are single-language by default: set `locale: 'en'` or `locale: 'zh-CN'`, write your copy once, and the language switch stays hidden. When you want a bilingual site, write inline `{ en: '...', 'zh-CN': '...' }` objects on any text or list you want translated (or set `locales`)—the language switch appears automatically and remembers the visitor’s choice. Set `detectLanguage: true` to follow the browser on the first visit. Posts and captions stay in the language you write them in.
 

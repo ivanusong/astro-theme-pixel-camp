@@ -32,12 +32,10 @@ export interface HotspotLink {
   hrefKey?: SiteLinkKey;
 }
 
-export interface HotspotCase {
-  title: string;
+export interface Project<T = string> {
+  title: T;
   href?: string;
-  hrefKey?: SiteLinkKey;
-  meta: string;
-  body: string;
+  description?: T;
 }
 
 export interface Hotspot {
@@ -47,10 +45,10 @@ export interface Hotspot {
   title: string;
   body?: string[];
   links?: HotspotLink[];
-  cases?: HotspotCase[];
 }
 
 export interface SiteConfig {
+  projects: Project[];
   name: string;
   eyebrow: string;
   tagline: string;
@@ -82,14 +80,6 @@ export interface LocalizedHotspotLink {
   hrefKey?: SiteLinkKey;
 }
 
-export interface LocalizedHotspotCase {
-  title: Localized<string>;
-  href?: string;
-  hrefKey?: SiteLinkKey;
-  meta: Localized<string>;
-  body: Localized<string>;
-}
-
 export interface LocalizedHotspot {
   label: Localized<string>;
   tip: Localized<string>;
@@ -97,10 +87,10 @@ export interface LocalizedHotspot {
   title: Localized<string>;
   body?: Localized<string[]> | Localized<string>[];
   links?: Localized<LocalizedHotspotLink[]>;
-  cases?: Localized<LocalizedHotspotCase[]>;
 }
 
 export interface LocalizedSiteConfig {
+  projects: Localized<Project<Localized<string>>[]>;
   name: Localized<string>;
   eyebrow: Localized<string>;
   tagline: Localized<string>;

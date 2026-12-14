@@ -7,6 +7,10 @@ export const defaults: SiteConfig = {
   eyebrow: 'A field journal',
   tagline: 'Trail notes, sketches and small experiments',
   description: 'Explore a tiny woodland campsite, read the journal and browse the sketchbook.',
+  projects: [
+    { title: 'Pixel Camp', href: 'https://github.com/ivanusong/astro-theme-pixel-camp' },
+    { title: 'Sky studies' },
+  ],
   footer: {
     copyright: '© Pixel Camp',
     links: [
@@ -36,10 +40,6 @@ export const defaults: SiteConfig = {
     cases: {
       label: 'Backpack', tip: 'Projects', kicker: 'PROJECTS', title: 'From the backpack',
       body: ['A few experiments from the trail.'],
-      cases: [
-        { title: 'Sky studies', meta: 'Pixel art', body: 'Landscapes drawn with a handful of colors.' },
-        { title: 'Field journal', meta: 'Writing', body: 'Short notes from a night under the trees.' },
-      ],
     },
     easel: { label: 'Easel', tip: 'Album', kicker: 'ALBUM', title: 'Album' },
     dog: {
@@ -50,6 +50,10 @@ export const defaults: SiteConfig = {
 };
 
 const chinese: DeepPartial<SiteConfig> = {
+  projects: [
+    { title: 'Pixel Camp', href: 'https://github.com/ivanusong/astro-theme-pixel-camp' },
+    { title: '天空习作' },
+  ],
   eyebrow: '林间笔记',
   tagline: '旅途随笔、像素草图与小实验',
   description: '逛一逛林间的小营地，翻阅日志，看看画架上的作品。',
@@ -67,10 +71,6 @@ const chinese: DeepPartial<SiteConfig> = {
     },
     cases: {
       label: '背包', tip: '项目', title: '背包里的小作品', body: ['旅途中的几次尝试。'],
-      cases: [
-        { title: '天空习作', meta: '像素画', body: '用几种颜色画下沿途的风景。' },
-        { title: '林间日志', meta: '随笔', body: '树下过夜的几则短记。' },
-      ],
     },
     easel: { label: '画架', tip: '相册', title: '相册' },
     dog: { label: '小狗', tip: '认识侦察兵', title: '侦察兵', body: ['它知道所有回营地的捷径，尤其是开饭的时候。'] },

@@ -50,7 +50,7 @@ npm install github:ivanusong/astro-theme-pixel-camp#v1.0.2
 | 篝火欢迎语和快捷入口 | `hotspots.campfire` 下的 `body`、`links` |
 | 帐篷日志和画架相册 | `hotspots.tent`、`hotspots.easel` |
 | 个人介绍和联系方式 | `hotspots.person` 下的 `body`、`links` |
-| 背包里的项目 | `hotspots.cases.cases`，每张卡片填 `title`、`meta`、`body`，可加 `href` |
+| 背包里的项目 | 顶层 `projects` 列表，每项只需填名称 `title`，链接 `href` 和简介 `description` 可选。 |
 | 小狗彩蛋 | `hotspots.dog.body` |
 | 版权和页脚链接 | `footer.copyright`、`footer.links` |
 | 界面语言与可选双语切换 | `locale`（`en` 或 `zh-CN`）、任意字段内联 `{ 'zh-CN': '...', en: '...' }` 或 `locales` |

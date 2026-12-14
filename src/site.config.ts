@@ -9,6 +9,10 @@ export default {
   tagline: 'Trail notes, sketches and small experiments',
   description: 'Explore a tiny woodland campsite, read the journal and browse the sketchbook.',
   locale: 'en',
+  projects: [
+    { title: 'Pixel Camp', href: 'https://github.com/ivanusong/astro-theme-pixel-camp' },
+    { title: 'Sky studies' },
+  ],
   footer: {
     copyright: '© Pixel Camp',
     links: [
@@ -28,13 +32,6 @@ export default {
     person: {
       body: ['I collect the colors of the trail. The tent holds my notes, and the easel holds the views I wanted to keep.'],
       links: [{ label: 'Browse the album', hotspot: 'easel' }],
-    },
-    cases: {
-      body: ['A few experiments from the trail.'],
-      cases: [
-        { title: 'Sky studies', meta: 'Pixel art', body: 'Landscapes drawn with a handful of colors.' },
-        { title: 'Field journal', meta: 'Writing', body: 'Short notes from a night under the trees.' },
-      ],
     },
     dog: {
       body: ['Scout knows every shortcut back to camp, especially when dinner is ready.'],
