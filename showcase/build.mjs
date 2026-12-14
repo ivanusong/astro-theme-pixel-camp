@@ -1,14 +1,20 @@
 /**
- * 生成三端 hero 图（白天 / 黑夜各一张，1x / 2x / 3x 三档）。
+ * 生成手机 + 电脑的 hero 图（白天 / 黑夜各一张，1x / 2x / 3x 三档）。
  *
- *   1. 用 Playwright 打开 dev server 上的营地首页，按 MacBook / iPad / iPhone
- *      的真实视口分别截一张整页截图（含 3D 场景与 UI）。
- *   2. 把这些截图嵌进 stage.css 画的设备框里，合成 1280×720 的舞台。
+ *   1. 用 Playwright 打开 dev server 上的营地首页，按 MacBook / iPhone 的
+ *      真实视口分别截一张整页截图（含 3D 场景与 UI）。
+ *   2. 把截图垫进现成的设备外壳 PNG 的屏幕位置，外壳盖在上面；
+ *      两台设备在 1280×720 的舞台上交错摆放。
  *   3. 按 deviceScaleFactor 1/2/3 截舞台，输出 PNG 与 WebP。
  *
- * 运行：先 `bun run dev`，然后
- *   NODE_PATH=<装了 playwright-core 的目录> node showcase/build.mjs
- * 可选环境变量：BASE_URL（默认 http://localhost:4399/）、ONLY=day|night。
+ * 外壳素材：
+ *   - MacBook Pro 15：FrameUp（MIT）https://github.com/amirmun99/FrameUp-Free
+ *   - iPhone 16 Pro Max：Mobile FIRST 免费透明 PNG，无 watermark
+ *     https://www.webmobilefirst.com/mockups/apple-iphone-16-pro-max-2024/
+ *
+ * 运行：先 `bun run dev`，然后 `bun run showcase`。
+ * 可选环境变量：BASE_URL（默认 http://localhost:4399/）、ONLY=day|night、
+ * SKIP_CAPTURE=1（复用 showcase/.cache/screens 里的截图）。
  */
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -23,6 +29,7 @@ const out = path.join(root, "docs/showcase");
 const baseUrl = process.env.BASE_URL ?? "http://localhost:4399/";
 const only = process.env.ONLY;
 const skipCapture = process.env.SKIP_CAPTURE === "1";
+const onlyDevice = process.env.DEVICE;
 
 // 优先用本机已下载的 headless shell，其次交给 Playwright 自己找
 const pinnedChrome = path.join(
@@ -32,21 +39,41 @@ const pinnedChrome = path.join(
 const executablePath =
   process.env.CHROME_PATH ?? (fs.existsSync(pinnedChrome) ? pinnedChrome : undefined);
 
-// 每种设备的真实 CSS 视口。设备框里的屏幕尺寸按同一宽高比绘制。
+// 每种设备的真实 CSS 视口
 const screens = [
   { key: "laptop", width: 1440, height: 900, touch: false },
-  { key: "tablet", width: 1024, height: 1366, touch: true },
   { key: "phone", width: 393, height: 852, touch: true },
 ];
 
-// 设备框：屏幕内容按 slot 尺寸缩放，尺寸与 screens 的宽高比一致。
-const devices = {
-  macbook: { slot: [740, 462.5], screen: "laptop" },
-  ipad: { slot: [310, 413.7], screen: "tablet" },
-  iphone: { slot: [168, 364.3], screen: "phone" },
-};
+// 外壳 PNG 的原始尺寸与屏幕区域（像素），以及舞台上的目标宽度和位置
+const shells = [
+  {
+    id: "macbook",
+    file: "macbook.png",
+    width: 1200,
+    height: 742,
+    screen: { x: 155, y: 93, w: 890, h: 556, r: 18 },
+    screenKey: "laptop",
+    targetWidth: 940,
+    left: 184,
+    top: 55,
+    z: 10,
+  },
+  {
+    id: "iphone",
+    file: "iphone.png",
+    width: 388,
+    height: 800,
+    screen: { x: 17, y: 14, w: 354, h: 772, r: 53 },
+    screenKey: "phone",
+    targetWidth: 238,
+    left: 154,
+    top: 179,
+    z: 20,
+  },
+];
 
-// dev server 才有的界面元素，不该出现在hero图里
+// dev server 才有的界面元素，不该出现在 hero 图里
 const hideForShot = `
   astro-dev-toolbar, #tooltip, .panel, .panel-scrim, #fps-counter { display: none !important; }
   .footer-sep:has(+ #fps-counter) { display: none !important; }
@@ -86,6 +113,17 @@ async function captureScreen(browser, device, theme) {
       // SwiftShader 下 DOF 与场景光照要跑几秒才稳定
       await page.waitForTimeout(7000);
 
+      // 手机页面的 UI 让出状态栏和 home indicator 的安全区
+      if (device.key === "phone") {
+        await page.addStyleTag({
+          content: `
+            .hud { top: max(76px, env(safe-area-inset-top)) !important; }
+            .top-actions { top: max(54px, env(safe-area-inset-top)) !important; }
+            .site-nav { bottom: max(32px, env(safe-area-inset-bottom)) !important; }
+          `,
+        });
+      }
+
       if (theme === "day") {
         // 移动端切换按钮收在齿轮菜单里，直接触发点击，避免展开菜单
         await page.evaluate(() => document.getElementById("theme-toggle")?.click());
@@ -103,10 +141,46 @@ async function captureScreen(browser, device, theme) {
   );
 }
 
-function stageHtml(theme) {
-  const img = (name) =>
-    `<img src="screens/${devices[name].screen}-${theme}.png" alt="">`;
+// iPhone 屏幕上的状态栏与 home indicator，让内容看起来落在安全区内
+const phoneChrome = `
+        <div class="statusbar">
+          <span class="time">9:41</span>
+          <span class="icons">
+            <svg viewBox="0 0 18 12" width="18" height="12" aria-hidden="true">
+              <rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/>
+              <rect x="5" y="6" width="3" height="6" rx="1" fill="currentColor"/>
+              <rect x="10" y="3.5" width="3" height="8.5" rx="1" fill="currentColor"/>
+              <rect x="15" y="1" width="3" height="11" rx="1" fill="currentColor"/>
+            </svg>
+            <svg viewBox="0 0 16 12" width="16" height="12" aria-hidden="true">
+              <path d="M8 10.7a1.35 1.35 0 1 0 0-2.7 1.35 1.35 0 0 0 0 2.7Z" fill="currentColor"/>
+              <path d="M3.9 6.4a5.9 5.9 0 0 1 8.2 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M1.4 3.9a9.4 9.4 0 0 1 13.2 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <svg viewBox="0 0 27 12" width="27" height="12" aria-hidden="true">
+              <rect x="0.6" y="0.6" width="23" height="10.8" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.5"/>
+              <rect x="2.2" y="2.2" width="19.8" height="7.6" rx="1.7" fill="currentColor"/>
+              <path d="M25.4 4.2v3.6a2 2 0 0 0 0-3.6Z" fill="currentColor" opacity="0.5"/>
+            </svg>
+          </span>
+        </div>
+        <div class="home"></div>`;
 
+function deviceHtml(shell, theme) {
+  const scale = shell.targetWidth / shell.width;
+  const height = shell.height * scale;
+  const { screen } = shell;
+  return `<div class="device ${shell.id}" style="left:${shell.left}px;top:${shell.top}px;width:${shell.targetWidth}px;height:${height}px;z-index:${shell.z}">
+    <div class="frame" style="width:${shell.width}px;height:${shell.height}px;transform:scale(${scale})">
+      <div class="screen" style="left:${screen.x}px;top:${screen.y}px;width:${screen.w}px;height:${screen.h}px;border-radius:${screen.r}px">
+        <img class="shot" src="screens/${shell.screenKey}-${theme}.png" alt="">${shell.id === "iphone" ? phoneChrome : ""}
+      </div>
+      <img class="shell" src="../shells/${shell.file}" alt="">
+    </div>
+  </div>`;
+}
+
+function stageHtml(theme) {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -115,31 +189,7 @@ function stageHtml(theme) {
 </head>
 <body data-theme="${theme}">
 <div class="stage">
-  <div class="device ipad">
-    <div class="frame">
-      <div class="bezel"><div class="screen">${img("ipad")}</div></div>
-      <div class="camera"></div>
-    </div>
-  </div>
-
-  <div class="device macbook">
-    <div class="lid">
-      <div class="bezel"><div class="screen">${img("macbook")}</div></div>
-      <div class="camera"></div>
-    </div>
-    <div class="hinge"></div>
-    <div class="base"></div>
-  </div>
-
-  <div class="device iphone">
-    <div class="frame">
-      <div class="bezel"><div class="screen">${img("iphone")}</div></div>
-      <div class="island"></div>
-      <div class="btn volume-up"></div>
-      <div class="btn volume-down"></div>
-      <div class="btn power"></div>
-    </div>
-  </div>
+  ${shells.map((shell) => deviceHtml(shell, theme)).join("\n  ")}
 </div>
 </body>
 </html>`;
@@ -189,6 +239,7 @@ try {
   for (const theme of ["day", "night"]) {
     if (only && only !== theme) continue;
     for (const device of screens) {
+      if (onlyDevice && onlyDevice !== device.key) continue;
       if (!skipCapture) await captureScreen(browser, device, theme);
     }
     await renderStage(browser, theme);

@@ -1,11 +1,8 @@
-/* 三端 hero 图舞台：一部 MacBook 居中靠前，iPad 与 iPhone 从两侧后方向内交错叠压。 */
+/* 两台设备的 hero 图：iPhone 在左前，MacBook 在后，左侧边缘交错叠压。
+   外壳是现成的透明 PNG，截图垫在屏幕位置，外壳盖在上面。 */
 
 :root {
   --stage-bg: none;
-  --metal: none;
-  --screen-edge: rgba(255, 255, 255, 0.08);
-  --shadow-a: rgba(3, 6, 14, 0.42);
-  --shadow-b: rgba(3, 6, 14, 0.26);
 }
 
 html,
@@ -44,228 +41,91 @@ body {
 
 .device {
   position: absolute;
-  filter: drop-shadow(0 24px 64px var(--shadow-a)) drop-shadow(0 6px 18px var(--shadow-b));
 }
 
-/* ---------- MacBook ---------- */
-
-.macbook {
-  left: 258px;
-  top: 100px;
-  width: 774px;
-  z-index: 30;
-}
-
-.macbook .lid {
-  position: relative;
-  width: 100%;
-  box-sizing: border-box;
-  padding: 12px;
-  border-radius: 24px;
-  background: var(--metal);
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.34),
-    inset 0 0 0 3px rgba(0, 0, 0, 0.05);
-}
-
-.macbook .bezel {
-  width: fit-content;
-  padding: 5px;
-  border-radius: 16px;
-  background: #08080a;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
-}
-
-.macbook .screen {
-  width: 740px;
-  height: 462.5px;
-  border-radius: 10px;
-}
-
-.macbook .camera {
+/* 外壳按原始像素尺寸排版，整体再缩放到目标宽度 */
+.frame {
   position: absolute;
-  top: 4px;
-  left: 50%;
-  width: 5px;
-  height: 5px;
-  margin-left: -2.5px;
-  border-radius: 50%;
-  background: #1b1b1f;
-  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.14);
-}
-
-.macbook .hinge {
-  height: 15px;
-  background: var(--metal);
-  border-radius: 0 0 4px 4px;
-  box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.22);
-}
-
-.macbook .base {
-  position: relative;
-  width: 840px;
-  height: 11px;
-  margin-left: -33px;
-  border-radius: 0 0 11px 11px;
-  background: var(--metal);
-  box-shadow:
-    inset 0 1px 0 rgba(0, 0, 0, 0.22),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.3),
-    0 1px 2px rgba(0, 0, 0, 0.12);
-}
-
-/* 开盖凹槽 */
-.macbook .base::after {
-  content: "";
-  position: absolute;
+  left: 0;
   top: 0;
-  left: 50%;
-  width: 116px;
-  height: 4px;
-  margin-left: -58px;
-  border-radius: 0 0 4px 4px;
-  background: rgba(0, 0, 0, 0.16);
+  transform-origin: 0 0;
 }
-
-/* ---------- iPad ---------- */
-
-.ipad {
-  left: 70px;
-  top: 158px;
-  z-index: 10;
-}
-
-.ipad .frame {
-  position: relative;
-  padding: 11px;
-  border-radius: 30px;
-  background: var(--metal);
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.3),
-    inset 0 0 0 3px rgba(0, 0, 0, 0.05);
-}
-
-.ipad .bezel {
-  width: fit-content;
-  padding: 4px;
-  border-radius: 20px;
-  background: #0a0a0c;
-}
-
-.ipad .screen {
-  width: 310px;
-  height: 413.7px;
-  border-radius: 16px;
-}
-
-.ipad .camera {
-  position: absolute;
-  top: 4px;
-  left: 50%;
-  width: 5px;
-  height: 5px;
-  margin-left: -2.5px;
-  border-radius: 50%;
-  background: #1b1b1f;
-}
-
-/* ---------- iPhone ---------- */
-
-.iphone {
-  left: 1008px;
-  top: 196px;
-  z-index: 20;
-}
-
-.iphone .frame {
-  position: relative;
-  padding: 7px;
-  border-radius: 47px;
-  background: var(--metal);
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.34),
-    inset 0 0 0 2px rgba(0, 0, 0, 0.05);
-}
-
-.iphone .bezel {
-  width: fit-content;
-  padding: 3px;
-  border-radius: 40px;
-  background: #0a0a0c;
-}
-
-.iphone .screen {
-  width: 168px;
-  height: 364.3px;
-  border-radius: 37px;
-}
-
-/* 灵动岛 */
-.iphone .island {
-  position: absolute;
-  top: 13px;
-  left: 50%;
-  width: 44px;
-  height: 12px;
-  margin-left: -22px;
-  border-radius: 6px;
-  background: #050506;
-  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.06);
-}
-
-.iphone .btn {
-  position: absolute;
-  width: 2px;
-  border-radius: 1px;
-  background: var(--metal);
-}
-
-.iphone .btn.volume-up { left: -1px; top: 96px; height: 26px; }
-.iphone .btn.volume-down { left: -1px; top: 132px; height: 26px; }
-.iphone .btn.power { right: -1px; top: 112px; height: 34px; }
-
-/* ---------- 屏幕 ---------- */
 
 .screen {
-  position: relative;
+  position: absolute;
   overflow: hidden;
-  background: #000;
-  box-shadow:
-    inset 0 0 0 1px var(--screen-edge),
-    inset 0 0 8px rgba(0, 0, 0, 0.18);
 }
 
-.screen img {
+.shot {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-/* 玻璃上的一道冷光反射 */
-.screen::after {
-  content: "";
+/* iPhone 状态栏：时间与信号图标，压在画面之上 */
+.statusbar {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  height: 54px;
+  padding: 14px 26px 0;
+  color: #fff;
+  font-family: "PingFang SC", "Noto Sans CJK SC", ui-sans-serif, sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
   pointer-events: none;
-  background: linear-gradient(
-    128deg,
-    rgba(255, 255, 255, 0.07) 0%,
-    rgba(255, 255, 255, 0.018) 26%,
-    rgba(255, 255, 255, 0) 48%
-  );
 }
 
-/* ---------- 主题 ---------- */
+.statusbar .icons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 1px;
+}
+
+.statusbar svg {
+  display: block;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.3));
+}
+
+/* home indicator */
+.home {
+  position: absolute;
+  bottom: 9px;
+  left: 50%;
+  width: 96px;
+  height: 4px;
+  margin-left: -48px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+
+.shell {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
 
 body[data-theme="night"] {
   --stage-bg:
     radial-gradient(900px 620px at 50% 40%, #18213e 0%, #101832 44%, #070b17 100%);
   --stage-glow:
     radial-gradient(560px 260px at 50% 78%, rgba(255, 138, 61, 0.13), rgba(255, 138, 61, 0) 70%);
-  --metal: linear-gradient(152deg, #6c7078 0%, #4b4e56 20%, #2d2f35 55%, #232529 70%, #464a52 88%, #5b5f68 100%);
-  --shadow-a: rgba(2, 4, 10, 0.48);
-  --shadow-b: rgba(2, 4, 10, 0.3);
 }
 
 body[data-theme="day"] {
@@ -273,16 +133,4 @@ body[data-theme="day"] {
     radial-gradient(980px 680px at 50% 30%, #fbfdff 0%, #edf4fb 46%, #d9e7f3 100%);
   --stage-glow:
     radial-gradient(560px 240px at 50% 82%, rgba(255, 196, 122, 0.1), rgba(255, 196, 122, 0) 70%);
-  --metal: linear-gradient(152deg, #fbfbfc 0%, #e7e8eb 18%, #c9cbd0 52%, #b0b3ba 66%, #dee0e4 88%, #f3f4f6 100%);
-  --shadow-a: rgba(42, 66, 96, 0.24);
-  --shadow-b: rgba(42, 66, 96, 0.13);
-}
-
-body[data-theme="day"] .screen::after {
-  background: linear-gradient(
-    128deg,
-    rgba(255, 255, 255, 0.1) 0%,
-    rgba(255, 255, 255, 0.025) 26%,
-    rgba(255, 255, 255, 0) 48%
-  );
 }
