@@ -4,6 +4,8 @@
 
 A Three.js campsite for your Astro blog and portfolio. Open the tent to read, the easel to browse artwork, or the backpack to explore projects.
 
+https://github.com/user-attachments/assets/353b7b7f-4b41-41c6-87d3-847c79871d31
+
 | Day | Night |
 | :-: | :-: |
 | ![Camp by daylight](docs/day.webp) | ![Camp by firelight](docs/night.webp) |

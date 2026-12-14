@@ -4,6 +4,8 @@
 
 一个用 Three.js 搭建的 Astro 营地主题。打开帐篷读日志，在画架上看相册，翻开背包浏览项目。
 
+https://github.com/user-attachments/assets/353b7b7f-4b41-41c6-87d3-847c79871d31
+
 | 白天 | 夜晚 |
 | :-: | :-: |
 | ![白天的营地](docs/day.webp) | ![夜晚的营地](docs/night.webp) |
