@@ -8,7 +8,7 @@ https://github.com/user-attachments/assets/353b7b7f-4b41-41c6-87d3-847c79871d31
 
 | 白天 | 夜晚 |
 | :-: | :-: |
-| ![白天的营地](docs/day.webp) | ![夜晚的营地](docs/night.webp) |
+| ![白天的营地](docs/day.png) | ![夜晚的营地](docs/night.png) |
 
 ## 快速开始
 

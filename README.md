@@ -8,7 +8,7 @@ https://github.com/user-attachments/assets/353b7b7f-4b41-41c6-87d3-847c79871d31
 
 | Day | Night |
 | :-: | :-: |
-| ![Camp by daylight](docs/day.webp) | ![Camp by firelight](docs/night.webp) |
+| ![Camp by daylight](docs/day.png) | ![Camp by firelight](docs/night.png) |
 
 ## Quick start
 
