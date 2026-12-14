@@ -11,7 +11,7 @@ function fail(message) {
   process.exit(1);
 }
 
-const USAGE = 'Usage: npm run new -- "Title" [slug] [--bundle]';
+const USAGE = 'Usage: npm run new -- "Title" [slug] [--file]';
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 function loadEnvFiles() {
@@ -90,8 +90,11 @@ async function generateSlugWithLlm(title) {
 }
 
 const argv = process.argv.slice(2);
-const bundle = argv.includes('--bundle');
-const args = argv.filter(arg => arg !== '--bundle');
+const hasFile = argv.includes('--file');
+const hasBundle = argv.includes('--bundle');
+if (hasFile && hasBundle) fail('Cannot use --file and --bundle together');
+const bundle = !hasFile;
+const args = argv.filter(arg => arg !== '--file' && arg !== '--bundle');
 
 if (args.includes('--help') || args.includes('-h')) {
   console.log(USAGE);

@@ -63,7 +63,7 @@ Keep the hotspot keys. Change `tip` to rename a hotspot in navigation, tooltips 
 npm run new -- "First post" first-post
 ```
 
-1. **Write** in [src/content/blog/](src/content/blog/). Add `--bundle` to the command for a folder with `index.md` and local images. Omit the slug to auto-generate one (set `PIXEL_CAMP_LLM_API_KEY` or `OPENAI_API_KEY`, plus optional `*_BASE_URL` and `*_MODEL`, to translate non-English titles with an OpenAI-compatible LLM). Fill in the description and remove `draft: true` to publish.
+1. **Write** in [src/content/blog/](src/content/blog/). By default this creates a folder with `index.md` so local images and attachments can sit beside the post (pass `--file` for a single `.md` file instead). Omit the slug to auto-generate one (set `PIXEL_CAMP_LLM_API_KEY` or `OPENAI_API_KEY`, plus optional `*_BASE_URL` and `*_MODEL`, to translate non-English titles with an OpenAI-compatible LLM). Fill in the description and remove `draft: true` to publish.
 2. **Add artwork** in [src/content/album/](src/content/album/). Each folder is one work. The first image in filename order is the cover. Add more for a series and an optional `index.md` for the title, caption, or `draft: true`.
 3. **Preview** with `npm run build && npm run preview`. Deploy `dist/` to a static host.
 

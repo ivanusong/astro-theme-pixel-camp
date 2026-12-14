@@ -108,10 +108,10 @@ If you used the template, replace the examples in `src/content/blog/` before cle
 
 ```sh
 npm run new -- "A quiet morning" quiet-morning
-npm run new -- "Sketches from the trail" trail-sketches --bundle
+npm run new -- "Quick note" quick-note --file
 ```
 
-The first command creates a dated Markdown file. The second creates a folder with an `index.md`, which is what you want when images should sit next to the text: reference them with a relative path such as `./morning.webp`. You can also write Markdown or MDX directly under `src/content/blog/`; MDX is already wired up if you need a component inside a post.
+The first command creates a dated folder with an `index.md`, so images and attachments can sit right next to the text and be referenced with a relative path such as `./morning.webp`. Pass `--file` when you only want a single `.md` file. You can also write Markdown or MDX directly under `src/content/blog/`; MDX is already wired up if you need a component inside a post.
 
 ```md
 ---
